@@ -1,0 +1,8 @@
+project_id = "sakkha"
+
+[auth]
+enable_anonymous_sign_ins = true
+
+# الدالة تتحقق من المستخدم بنفسها (auth.getUser)، ليعمل ذلك مع مفاتيح sb_publishable
+[functions.game]
+verify_jwt = false

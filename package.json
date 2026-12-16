@@ -1,0 +1,35 @@
+{
+  "name": "sakkha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts",
+    "build": "npm run typecheck && vite build --config web/vite.config.ts",
+    "typecheck": "tsc -p web/tsconfig.json --noEmit && tsc -p supabase/tsconfig.json --noEmit",
+    "test": "vitest run supabase/tests/engine.test.ts supabase/tests/service.test.ts supabase/tests/social.test.ts",
+    "test:db": "vitest run supabase/tests/db.test.ts",
+    "test:e2e": "node e2e/run.mjs",
+    "deploy:db": "npx supabase db push",
+    "deploy:function": "npx supabase functions deploy game",
+    "test:live": "node supabase/tests/live.mjs",
+    "test:live:ui": "tsx e2e/live-play.ts"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/lalezar": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

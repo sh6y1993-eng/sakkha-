@@ -1,0 +1,9 @@
+node_modules/
+dist/
+lib/
+.env.local
+.env*.local
+*.log
+supabase/.temp/
+*.zip
+e2e/screenshots/
