@@ -151,7 +151,7 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
       default: return describeEvent(e, name);
     }
   };
-  const iconOf: Partial<Record<LogEvent['type'], 'joker' | 'burn' | 'shield' | 'killer'>> = { joker: 'joker', 'burn-attempt': 'burn', burned: 'burn', shield: 'shield', killer: 'killer' };
+  const iconOf: Partial<Record<LogEvent['type'], 'jester' | 'fire' | 'shield'>> = { joker: 'jester', 'burn-attempt': 'fire', burned: 'fire', shield: 'shield', killer: 'jester' };
   // الخانة التي لمستها آخر حركة (تُضيء بالبرتقالي في دور الخصم)
   const hit = (() => {
     const e = latest;
@@ -162,6 +162,7 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
       default: return null;
     }
   })();
+  const shieldAt = latest?.type === 'shield' ? { player: latest.by, slot: latest.slot } : null;
   const waiting = match.status === 'playing' && !myTurn && !(match.pending && match.pending.defender === me);
 
   const lossOf = (p: string) => `${match.stats[p].losses ? '−' : ''}${match.stats[p].losses.toLocaleString('en')} د.ك`;
@@ -179,9 +180,11 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
           const entering = effects.some((f) => f.kind === 'cover' || f.kind === 'joker');
           return (
             <button key={i} type="button" data-slot={i + 1} disabled={!active} onClick={() => pick(i)}
-              className={`mts${card ? ' covered' : ''}${card?.kind === 'joker' ? ' jk' : ''}${active ? ' target' : ''}${entering ? ' entering' : ''}${effects.some((f) => f.kind === 'shield') ? ' shielded' : ''}${!myTurn && hit && hit.player === p && hit.slot === i ? ' last' : ''}`}
+              className={`mts${card ? ' covered' : ''}${card?.kind === 'joker' ? ' jk' : ''}${active ? ' target' : ''}${entering ? ' entering' : ''}${effects.some((f) => f.kind === 'shield') || (shieldAt && shieldAt.player === p && shieldAt.slot === i && !card) ? ' shielded' : ''}${!myTurn && hit && hit.player === p && hit.slot === i ? ' hit-last' : ''}`}
               aria-label={`خانة ${i + 1}${card ? (card.kind === 'joker' ? '، مغطاة بالجوكر' : '، مغطاة') : '، فارغة'}`}>
-              {!card && <b className="mts-n">{i + 1}</b>}
+              {!card && (shieldAt && shieldAt.player === p && shieldAt.slot === i
+                ? <img className="mts-shield" src="/match/ui/shield.webp" alt="" aria-hidden="true" draggable={false} />
+                : <b className="mts-n">{i + 1}</b>)}
               {effects.some((f) => f.kind === 'joker') && <img className="mt-fly" src="/match/card-joker.webp" alt="" aria-hidden="true" />}
               {card?.kind === 'number' && <span className="mts-cover">صكّها</span>}
               {card?.kind === 'joker' && <CardFace card={card} />}
@@ -197,6 +200,7 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
       </div>
     );
   };
+  const hl = (text: string) => text.split(/(JOKER KILLER|JOKER|BURN|SHIELD|\d+)/).map((part, i) => (i % 2 ? <b key={i} className="hl">{part}</b> : part));
   const ticks: Record<string, string> = { timeout: '⏱️', burned: '🔥', 'burn-attempt': '🔥', shield: '🛡️', killer: '⚔️', joker: '🃏', penalty: '⚠️', cover: '✅' };
   const banner = match.pending
     ? (match.pending.defender === me ? 'قرارك: تحمي أو لا؟' : `بانتظار قرار ${name(other)}`)
@@ -243,14 +247,14 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
         </span>
       </section>
       <p className="mt-tick" aria-live="polite">
-        {latest ? <>{iconOf[latest.type] ? <img className="mt-tick-ic" src={`/match/card-${iconOf[latest.type]}.webp`} alt="" /> : <span aria-hidden="true">{ticks[latest.type] ?? '•'}</span>} {live(latest)}</> : ''}
+        {latest ? <>{iconOf[latest.type] ? <img className="mt-tick-ic" src={`/match/ui/${iconOf[latest.type]}.webp`} alt="" /> : <span aria-hidden="true">{ticks[latest.type] ?? '•'}</span>} <span className="mt-tick-tx">{hl(live(latest))}</span></> : ''}
       </p>
 
       <section className="mt-me">
         {board(me)}
         <div className="mt-score">
           <span className="mt-loss" aria-label="خسائرك في المباراة">{lossOf(me)}</span>
-          <b>{name(me)}</b>
+          <b className="mt-me-name">{name(me)}</b>
           <span className="mt-cnt">{match.boards[me].filter(Boolean).length}/9</span>
         </div>
       </section>
@@ -277,7 +281,10 @@ export function Match({ ai = false, match, events, hand, me, avatars, connected,
         <span className={`mt-wifi ${connected ? 'on' : 'off'}`} aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5.5 12.5a10 10 0 0113 0M9 16a5 5 0 016 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><circle cx="12" cy="19.5" r="1.8" fill="currentColor" /></svg>
         </span>
-        <span className={`mt-conn ${connected ? 'on' : 'off'}`} role="status">{connected ? 'متصل' : 'غير متصل'}</span>
+        <span className={`mt-conn ${connected ? 'on' : 'off'}`} role="status">
+          {connected ? 'Connection' : 'غير متصل'}
+          <span className="mt-sig" aria-hidden="true"><i /><i /><i /><i /></span>
+        </span>
         {!ai && <button type="button" className="mt-menu" aria-label="رسائل جاهزة" onClick={() => { setChatMsg(''); setPanel('chat'); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="currentColor" /><circle cx="9" cy="10.5" r="1.3" fill="#0d2447" /><circle cx="12.5" cy="10.5" r="1.3" fill="#0d2447" /><circle cx="16" cy="10.5" r="1.3" fill="#0d2447" /></svg>
         </button>}
