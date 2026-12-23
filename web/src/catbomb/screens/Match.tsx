@@ -36,7 +36,7 @@ export function Match({ app }: { app: CbApp }) {
   const act = (a: object) => { setSel(null); setPick(false); void app.act(a); };
 
   const hint = spectator ? 'خرجت من اللعب. تتفرّج الآن على بقية المباراة.'
-    : mineReinsert ? 'فكّيت القنبلة بالمقص. اختر مكان إعادتها في الرزمة.'
+    : mineReinsert ? 'فكّيت القنبلة بكرت التفكيك. اختر مكان إعادتها في الرزمة.'
       : m.phase === 'reinsert' ? `${nameOf(m.reinsert!.uid)} يعيد القنبلة في مكان سرّي…`
         : m.phase === 'window' ? (canNope(v, uid) ? 'تقدر تردّ بـ«اهدا على نفسك».' : 'نافذة الرد مفتوحة.')
           : myTurn ? 'دورك: العب بطاقة فعل أو اسحب لتنهي الدور.' : `الدور على ${nameOf(m.turn!.uid)}.`;

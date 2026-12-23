@@ -33,7 +33,7 @@ const edit = async (id: string, fn: (s: CbState) => void) => store.run(async (tx
 const viewOf = (u: string, code: string): Promise<RoomView> => rooms.getRoomView(u, code);
 
 describe('منطق واجهة قنبلة القط على حالات المحرك الحقيقي', () => {
-  it('groupHand يجمع المتطابق بترتيب ثابت (المقصّ أولاً ثم الأفعال ثم القطط)', () => {
+  it('groupHand يجمع المتطابق بترتيب ثابت (التفكيك أولاً ثم الأفعال ثم القطط)', () => {
     const g = groupHand(['cat_ship', 'attack', 'cat_ship', 'defuse', 'nope', 'nope', 'peek'] as CardType[]);
     expect(g).toEqual([
       { card: 'defuse', count: 1 }, { card: 'nope', count: 2 }, { card: 'attack', count: 1 }, { card: 'peek', count: 1 }, { card: 'cat_ship', count: 2 },

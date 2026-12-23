@@ -17,7 +17,7 @@ function Cat({ children }: { children?: React.ReactNode }) {
 
 function Art({ type }: { type: CardType }) {
   switch (type) {
-    case 'attack': // صكّة: انفجار الصفعة
+    case 'attack': // عدّيها ودبّلها: انفجار الصفعة
       return <g><path d="M32 4l6 14 15-5-8 14 14 6-15 4 5 15-14-8-6 14-6-14-14 8 5-15-15-4 14-6-8-14 15 5z" fill="currentColor" /><path d="M24 34c0-8 3-14 8-14s8 6 8 14z" fill="#f1e3c6" /></g>;
     case 'skip':
       return <g fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 14l18 18-18 18" /><path d="M36 14l18 18-18 18" /></g>;
@@ -27,7 +27,7 @@ function Art({ type }: { type: CardType }) {
       return <g><path d="M4 32C14 16 50 16 60 32 50 48 14 48 4 32z" fill="#f1e3c6" stroke="currentColor" strokeWidth="4" /><circle cx="32" cy="32" r="10" fill="currentColor" /><circle cx="35" cy="29" r="3" fill="#f1e3c6" /></g>;
     case 'nope':
       return <g fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round"><circle cx="32" cy="32" r="22" /><path d="M16 48L48 16" /><path d="M24 26h16" strokeWidth="5" /></g>;
-    case 'defuse': // مقصّ الفتيل
+    case 'defuse': // تفكيك
       return <g><circle cx="18" cy="48" r="7" fill="none" stroke="currentColor" strokeWidth="5" /><circle cx="46" cy="48" r="7" fill="none" stroke="currentColor" strokeWidth="5" /><path d="M22 42L46 8M42 42L18 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></g>;
     case 'bomb':
       return <g><circle cx="30" cy="38" r="20" fill="#16101f" /><path d="M42 20l8-8" stroke="#d9a441" strokeWidth="4" strokeLinecap="round" /><path d="M54 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ff6a2b" /><path d="M20 34a12 12 0 0 1 8-8" stroke="#f1e3c6" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".7" /></g>;

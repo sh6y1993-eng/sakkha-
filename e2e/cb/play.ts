@@ -40,7 +40,7 @@ try {
   await solo.page.getByTestId('cb-create').click();
   await solo.page.getByText('اكتب اسمك أولاً.').waitFor();
   await solo.page.getByRole('button', { name: 'قواعد اللعبة' }).click();
-  await solo.page.getByRole('dialog').getByText('مقصّ فتيل واحد').waitFor();
+  await solo.page.getByRole('dialog').getByText('كرت تفكيك واحد').waitFor();
   await solo.page.screenshot({ path: `${shots}/02-rules.png` });
   await solo.page.keyboard.press('Escape');
   await solo.page.getByRole('dialog').waitFor({ state: 'detached' });

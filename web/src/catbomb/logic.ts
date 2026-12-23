@@ -73,7 +73,7 @@ export function feedFrom(prev: PublicView | null, next: PublicView, name: (uid: 
     if (p0 && p0.status === 'alive' && p1.status === 'bomb') out.push(`${name(p1.uid)} انفجرت عنده القنبلة`);
     if (p0 && p0.status === 'alive' && p1.status === 'withdrawn') out.push(`${name(p1.uid)} انسحب`);
   }
-  if (prev.phase !== 'reinsert' && next.phase === 'reinsert' && next.reinsert) out.push(`${name(next.reinsert.uid)} سحب قنبلة وفكّها بالمقص`);
+  if (prev.phase !== 'reinsert' && next.phase === 'reinsert' && next.reinsert) out.push(`${name(next.reinsert.uid)} سحب قنبلة وفكّها بالتفكيك`);
   if (!w0 && !w1 && next.deckCount < prev.deckCount && next.phase !== 'reinsert' && prev.turn) out.push(`${name(prev.turn.uid)} سحب`);
   if (next.turn && (!prev.turn || prev.turn.uid !== next.turn.uid) && next.phase !== 'ended') out.push(`الدور على ${name(next.turn.uid)}`);
   return out;

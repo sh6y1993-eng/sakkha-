@@ -162,7 +162,7 @@ describe('السحب والقنبلة والمقص', () => {
   });
 });
 
-describe('صكّة', () => {
+describe('عدّيها ودبّلها', () => {
   it.each([[1, 2], [2, 3], [3, 4], [4, 5], [5, 5]])('أدوار المهاجم %i ← الهدف %i (حد أقصى 5)', (owed, give) => {
     const s = mk(3, { hands: { 0: hand('attack') } });
     s.turn.owed = owed;
@@ -298,7 +298,7 @@ describe('«اهدا على نفسك» (نافذة الرد)', () => {
     const n1 = act(a.state, { type: 'nope', uid: 'u1', chainLen: 1 }, 200);
     const cancelled = tick(n1.state, n1.state.window!.endsAt, rng);
     expect(cancelled.events).toContainEqual({ t: 'window_closed', cancelled: true });
-    expect(cancelled.state.turn).toEqual({ seat: 0, owed: 1 }); // صكّة ملغاة لا تنهي دوره
+    expect(cancelled.state.turn).toEqual({ seat: 0, owed: 1 }); // عدّيها ودبّلها ملغاة لا تنهي دوره
     expect(cancelled.state.phase).toBe('turn');
     const n2 = act(n1.state, { type: 'nope', uid: 'u0', chainLen: 2 }, 300).state; // صاحبها يرد (ليس صاحب آخر بطاقة)
     expect(n2.window?.nopes).toEqual(['u1', 'u0']);
@@ -410,7 +410,7 @@ describe('مؤقتات الدور', () => {
     expect(e2.state.clock.remainingMs).toBe(3_000);
     expect(e2.state.clock.floorUsed).toBe(true);
   });
-  it('الحد الأدنى لا يُمنح بعد دور انتهى بصكّة، والدور الجديد مؤقته كاملاً', () => {
+  it('الحد الأدنى لا يُمنح بعد دور انتهى بعدّيها ودبّلها، والدور الجديد مؤقته كاملاً', () => {
     const s = mk(3, { hands: { 0: hand('attack') } });
     const a = act(s, { type: 'play', uid: 'u0', card: 'attack' }, 23_000);
     const e = tick(a.state, 27_000, rng);

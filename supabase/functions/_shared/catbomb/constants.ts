@@ -7,7 +7,7 @@ export const MAX_PLAYERS = 6;
 
 /** الرزمة الأساسية: 42 بطاقة (22 فعل + 20 قطة). */
 export const BASE_COUNTS = {
-  attack: 4, // صكّة
+  attack: 4, // عدّيها ودبّلها
   skip: 4, // عدّيها
   shuffle: 4, // خلّطها
   peek: 5, // لمحة
@@ -18,7 +18,7 @@ export const BASE_COUNTS = {
 export const CAT_TYPES = ['cat_dalla', 'cat_ghutra', 'cat_pearl', 'cat_ship'] as const;
 export const CATS_EACH = 4;
 
-export const HAND_SIZE = 5; // + مقص واحد = 6
+export const HAND_SIZE = 5; // + كرت تفكيك واحد = 6
 export const EXTRA_DEFUSES_IN_DECK = 2;
 
 /** المؤقتات بالمللي ثانية. */
@@ -41,12 +41,12 @@ export const XP_COMPLETED = 5;
 
 /** الأسماء العربية المعتمدة للبطاقات (مصدر وحيد للواجهة والقواعد). */
 export const CARD_NAMES_AR = {
-  attack: 'صكّة',
+  attack: 'عدّيها ودبّلها',
   skip: 'عدّيها',
   shuffle: 'خلّطها',
   peek: 'لمحة',
   nope: 'اهدا على نفسك',
-  defuse: 'مقصّ الفتيل',
+  defuse: 'تفكيك',
   bomb: 'قنبلة',
   cat_dalla: 'الدلّة',
   cat_ghutra: 'الغترة',
