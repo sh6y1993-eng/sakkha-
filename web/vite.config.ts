@@ -8,6 +8,7 @@ export default defineConfig({
   root: here('.'),
   envDir: here('.'),
   plugins: [react()],
-  resolve: { alias: { '@backend': here('./src/backend/index.ts') } },
-  build: { outDir: 'dist', emptyOutDir: true },
+  resolve: { alias: { '@backend': here('./src/backend/index.ts'), '@cbtransport': here('./src/catbomb/transport.ts') } },
+  // صفحتان: صكّها (index.html) وقنبلة القط (catbomb.html) بلا أي مساس بكود صكّها
+  build: { outDir: 'dist', emptyOutDir: true, rollupOptions: { input: { main: here('./index.html'), catbomb: here('./catbomb.html') } } },
 });

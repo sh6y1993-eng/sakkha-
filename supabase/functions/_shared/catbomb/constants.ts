@@ -1,0 +1,66 @@
+/**
+ * ثوابت «قنبلة القط» — المصدر الوحيد للأعداد والمدد (وثيقة القواعد V1.3).
+ * أي تغيير في أعداد البطاقات يستلزم إعادة المحاكاة (قرار V1.3 رقم 7).
+ */
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 6;
+
+/** الرزمة الأساسية: 42 بطاقة (22 فعل + 20 قطة). */
+export const BASE_COUNTS = {
+  attack: 4, // صكّة
+  skip: 4, // عدّيها
+  shuffle: 4, // خلّطها
+  peek: 5, // لمحة
+  nope: 5, // اهدا على نفسك
+} as const;
+
+/** أربعة تصاميم لقطط الديوانية فقط (V1.4: حُذف «البشت» نهائياً). */
+export const CAT_TYPES = ['cat_dalla', 'cat_ghutra', 'cat_pearl', 'cat_ship'] as const;
+export const CATS_EACH = 4;
+
+export const HAND_SIZE = 5; // + مقص واحد = 6
+export const EXTRA_DEFUSES_IN_DECK = 2;
+
+/** المؤقتات بالمللي ثانية. */
+export const TURN_MS = 25_000;
+export const NOPE_WINDOW_MS = 4_000;
+export const REINSERT_MS = 10_000;
+export const RECONNECT_GRACE_MS = 10_000;
+export const VOID_ALL_OFFLINE_MS = 60_000;
+/** الحضور (قرار P2-ج): العميل يرسل نبضة كل 6 ث؛ من فاتته نبضتان (12 ث) يُعدّ منقطعاً فتبدأ مهلة العودة 10 ث. */
+export const HEARTBEAT_MS = 6_000;
+export const SILENT_AFTER_MS = 2 * HEARTBEAT_MS;
+export const TURN_FLOOR_MS = 5_000; // الحد الأدنى بعد نافذة الرد، مرة واحدة في الدور
+
+export const MAX_TURNS_OWED = 5;
+export const CONSECUTIVE_TIMEOUTS_TO_WITHDRAW = 2;
+
+/** XP (V1.4): الفائز 20، من أكمل المباراة دون انسحاب 5، والمنسحب 0. المستوى مشترك مع صكّها. */
+export const XP_WIN = 20;
+export const XP_COMPLETED = 5;
+
+/** الأسماء العربية المعتمدة للبطاقات (مصدر وحيد للواجهة والقواعد). */
+export const CARD_NAMES_AR = {
+  attack: 'صكّة',
+  skip: 'عدّيها',
+  shuffle: 'خلّطها',
+  peek: 'لمحة',
+  nope: 'اهدا على نفسك',
+  defuse: 'مقصّ الفتيل',
+  bomb: 'قنبلة',
+  cat_dalla: 'الدلّة',
+  cat_ghutra: 'الغترة',
+  cat_pearl: 'اللؤلؤة',
+  cat_ship: 'السفينة',
+} as const;
+
+/** الغرف (P2-أ). */
+export const COUNTDOWN_MS = 3_000; // عدّ البدء بعد جاهزية الجميع (قرار 3)
+export const ROOM_MAX_PLAYERS = MAX_PLAYERS;
+export const ROOM_MIN_TO_START = MIN_PLAYERS;
+/** تنظيف الغرف المهجورة كسولاً عند أول تواصل لاحق (قرار 12). المدد اختيار تنفيذي قابل للتعديل لا قاعدة لعب. */
+export const ROOM_IDLE_WAITING_MS = 30 * 60_000; // انتظار أو مرحلة إعادة
+export const ROOM_IDLE_PLAYING_MS = 3 * 3_600_000; // شبكة أمان فقط؛ إلغاء المباراة المنقطعة تتولاه خدمة اللعب (60 ث)
+export const ROOM_RETENTION_MS = 7 * 24 * 3_600_000; // الاحتفاظ بالغرف المغلقة والمباريات المنتهية 7 أيام من نهايتها/إغلاقها الفعلي
+export const ROOM_SWEEP_EVERY_MS = 60_000; // أقصى تكرار للتنظيف الكسول داخل نسخة خدمة واحدة
+export const ROOM_CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // بلا I وL وO لتفادي الالتباس

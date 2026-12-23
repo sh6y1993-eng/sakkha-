@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "es2022", "lib": ["es2022", "dom", "dom.iterable"], "module": "esnext", "moduleResolution": "bundler",
     "jsx": "react-jsx", "strict": true, "skipLibCheck": true, "isolatedModules": true, "allowImportingTsExtensions": true, "types": ["vite/client"],
-    "paths": { "@backend": ["./src/backend/index.ts"] }
+    "paths": { "@backend": ["./src/backend/index.ts"], "@cbtransport": ["./src/catbomb/transport.ts"] }
   },
   "include": ["src"]
 }

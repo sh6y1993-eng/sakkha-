@@ -7,12 +7,21 @@
     "build": "npm run typecheck && vite build --config web/vite.config.ts",
     "typecheck": "tsc -p web/tsconfig.json --noEmit && tsc -p supabase/tsconfig.json --noEmit",
     "test": "vitest run supabase/tests/engine.test.ts supabase/tests/service.test.ts supabase/tests/social.test.ts",
+    "test:cb": "vitest run supabase/tests/catbomb",
+    "check:protected": "node scripts/check-protected.mjs",
     "test:db": "vitest run supabase/tests/db.test.ts",
+    "test:cb:db": "vitest run supabase/tests/cbdb",
     "test:e2e": "node e2e/run.mjs",
+    "test:cb:e2e": "tsx e2e/cb/play.ts",
+    "cb:local": "tsx e2e/cb/serve.ts",
+    "test:cb:review": "tsx e2e/cb/review.ts",
+    "test:cb:e2e:pg": "tsx e2e/cb/smoke-pg.ts",
     "deploy:db": "npx supabase db push",
     "deploy:function": "npx supabase functions deploy game",
     "test:live": "node supabase/tests/live.mjs",
-    "test:live:ui": "tsx e2e/live-play.ts"
+    "test:live:ui": "tsx e2e/live-play.ts",
+    "guard:seats": "tsx supabase/tests/catbomb/balance/guard.ts",
+    "guard:seats:full": "tsx supabase/tests/catbomb/balance/guard.ts --games 200000"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
