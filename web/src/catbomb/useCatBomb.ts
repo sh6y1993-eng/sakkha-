@@ -7,6 +7,9 @@ import { transport } from '@cbtransport';
 import { HEARTBEAT_MS } from '../../../supabase/functions/_shared/catbomb/constants';
 import type { RoomView } from '../../../supabase/functions/_shared/catbomb/rooms';
 import { feedFrom, nextDue, skew } from './logic';
+import { soundFor } from './sounds';
+import { play } from '../sound';
+import { getSettings } from '../settings';
 import type { PublicView } from '../../../supabase/functions/_shared/catbomb/view';
 
 const POLL_MS = 1000;
@@ -17,7 +20,9 @@ const KEY = 'catbomb.profile';
 export interface Profile { name: string; avatar: number }
 export function loadProfile(): Profile {
   try { const p = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (p && typeof p.name === 'string') return { name: p.name, avatar: Number(p.avatar) || 0 }; } catch { /* غير متاح */ }
-  return { name: '', avatar: 0 };
+  // لا ملف خاص بعد: نبدأ من اسم وصورة صكّها كي لا يكتبهما اللاعب مرتين
+  const st = getSettings();
+  return { name: st.name ?? '', avatar: (Number(st.avatar) || 0) % 10 };
 }
 export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* غير متاح */ } }
 
@@ -67,8 +72,9 @@ export function useCatBomb(): CbApp {
   const prevMatch = useRef<PublicView | null>(null);
   const viewRef = useRef<RoomView | null>(null);
   const offsetRef = useRef(0);
+  const uidRef = useRef<string | null>(null);
   const fails = useRef(0);
-  codeRef.current = code; viewRef.current = view; offsetRef.current = offset;
+  codeRef.current = code; viewRef.current = view; offsetRef.current = offset; uidRef.current = uid;
 
   const call = useCallback(async <T,>(name: string, data: object = {}): Promise<T> => t!.call<T>(name, data), [t]);
   const refreshXp = useCallback(() => { t?.xp?.().then(setXp, () => {}); }, [t]);
@@ -109,6 +115,8 @@ export function useCatBomb(): CbApp {
       fails.current = 0; setOffline(false);
       setOffset(skew(v.serverNow, Math.round((sent + Date.now()) / 2)));
       if (v.match) {
+        const snd = uidRef.current ? soundFor(prevMatch.current, v.match, uidRef.current) : null;
+        if (snd) play(snd);
         const lines = feedFrom(prevMatch.current, v.match, names(v));
         if (lines.length) setFeed((f) => [...f, ...lines].slice(-6));
         prevMatch.current = v.match;
@@ -176,7 +184,7 @@ export function useCatBomb(): CbApp {
 
   const enter = useCallback((c: string) => {
     setCode(c); setView(null); prevMatch.current = null; setFeed([]);
-    history.replaceState(null, '', `?room=${c}`);
+    history.replaceState(null, '', `?cb=${c}`);
   }, []);
 
   return {

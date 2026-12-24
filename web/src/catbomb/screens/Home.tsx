@@ -7,12 +7,12 @@ import { CardFace } from '../components/CardFace';
 import { loadProfile, saveProfile } from '../useCatBomb';
 import type { CbApp } from '../useCatBomb';
 
-const invited = (new URLSearchParams(location.search).get('room') ?? '').toUpperCase().slice(0, 5);
+const invited = (new URLSearchParams(location.search).get('cb') ?? '').toUpperCase().slice(0, 5);
 const sec = (ms: number) => `${ms / 1000} ثانية`;
 
 export function Rules({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="قواعد قنبلة القط" onClose={onClose}>
+    <Dialog title="قواعد لي فجّرها" onClose={onClose}>
       <ul className="cb-rules">
         <li>من {MIN_PLAYERS} إلى {MAX_PLAYERS} لاعبين. كل لاعب يبدأ بـ{HAND_SIZE} بطاقات وكرت تفكيك واحد.</li>
         <li>في رزمة السحب قنابل عددها أقل من عدد اللاعبين الأحياء بواحد. آخر لاعب يبقى حياً يفوز.</li>
@@ -32,7 +32,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function Home({ app }: { app: CbApp }) {
+export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
   const init = loadProfile();
   const [name, setName] = useState(init.name);
   const [avatar, setAvatar] = useState(init.avatar);
@@ -48,7 +48,7 @@ export function Home({ app }: { app: CbApp }) {
   };
   return (
     <main className="cb-home" data-testid="cb-home">
-      <h1 className="cb-title">قنبلة القط</h1>
+      <h1 className="cb-title">لي فجّرها</h1>
       <p className="cb-sub">لعبة ديوانية بين الأصدقاء: اسحب بحذر، ولا تخلّي القطة تنفجر فيك.</p>
 
       <label className="cb-field">
@@ -77,8 +77,9 @@ export function Home({ app }: { app: CbApp }) {
           <button className="cb-btn" data-testid="cb-join" disabled={app.busy || !code.trim()} onClick={() => valid() && void app.join(name.trim(), code, avatar)}>ادخل</button>
         </div>
         <button className="cb-btn quiet" onClick={() => setRules(true)}>قواعد اللعبة</button>
+        {onExit && <button className="cb-btn quiet" data-testid="cb-exit" onClick={onExit}>الرجوع إلى صكّها</button>}
       </div>
-      {total !== null && <p className="cb-note" data-testid="cb-xp">خبرتك المشتركة مع صكّها: {total} (قنبلة القط {app.xp!.cb})</p>}
+      {total !== null && <p className="cb-note" data-testid="cb-xp">خبرتك المشتركة مع صكّها: {total} (لي فجّرها {app.xp!.cb})</p>}
       {rules && <Rules onClose={() => setRules(false)} />}
     </main>
   );

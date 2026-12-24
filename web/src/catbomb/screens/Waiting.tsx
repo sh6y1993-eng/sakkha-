@@ -10,7 +10,7 @@ export function Waiting({ app }: { app: CbApp }) {
   const left = useCountdown(v.startAt, app.offset);
   const [copied, setCopied] = useState(false);
   const readyCount = v.players.filter((p) => p.ready).length;
-  const link = `${location.origin}${location.pathname}?room=${v.code}`;
+  const link = `${location.origin}${location.pathname}?cb=${v.code}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* غير متاح */ }
   };

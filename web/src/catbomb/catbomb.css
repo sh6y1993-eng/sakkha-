@@ -1,20 +1,23 @@
 /* قنبلة القط: ليل الديوانية. حبر بنفسجي داكن، سجادة سدو حمراء، نحاس، وفتيل برتقالي للخطر. */
-:root {
+.cb-root {
   --ink: #16101f; --panel: #241a33; --panel2: #2f2342; --carpet: #7a1f2b; --carpet-dk: #4e1420;
   --sand: #f1e3c6; --brass: #d9a441; --fuse: #ff6a2b; --teal: #1f7a74; --muted: #b7a9c9; --line: #4a3a63;
   --display: 'Lalezar', system-ui, sans-serif; --r: 12px;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; background: var(--ink); color: var(--sand);
+/* كل شيء تحت .cb-root كي لا يتسرّب إلى صكّها عند الدمج في التطبيق نفسه (ولا يتسرّب منها إلى هنا). */
+body.cb-active { background: #16101f; }
+.cb-root, .cb-root * { box-sizing: border-box; }
+.cb-root { margin: 0; min-height: 100dvh; background: var(--ink); color: var(--sand);
   font: 400 16px/1.7 'IBM Plex Sans Arabic', system-ui, sans-serif; }
-h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.3; margin: 0 0 .3em; }
-h2 { font-size: 1.25rem; }
-p { margin: .25em 0; }
-button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
-main { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+:where(.cb-root) :is(h1, h2) { font-family: var(--display); font-weight: 400; line-height: 1.3; margin: 0 0 .3em; color: inherit; }
+:where(.cb-root) h1 { font-size: 2em; }
+:where(.cb-root) h2 { font-size: 1.25rem; }
+:where(.cb-root) p { margin: .25em 0; }
+:where(.cb-root) :is(button, input) { font: inherit; color: inherit; }
+:where(.cb-root) :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+:where(.cb-root) main { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
+@media (prefers-reduced-motion: reduce) { .cb-root * { animation: none !important; transition: none !important; } }
 
 .cb-btn { min-height: 46px; padding: 6px 20px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--panel2);
   font-weight: 600; cursor: pointer; }
@@ -72,9 +75,9 @@ main { width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
 .cb-pill.spec { background: var(--carpet); border-color: var(--carpet); }
 .cb-opps { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; }
 .cb-opp { flex: 1 0 118px; min-width: 118px; display: grid; justify-items: center; gap: 2px; padding: 8px; background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--r); position: relative; text-align: center; }
-.cb-opp.turn { border-color: var(--brass); box-shadow: 0 0 0 2px #d9a44155; }
+.cb-opp.cb-on-turn { border-color: var(--brass); box-shadow: 0 0 0 2px #d9a44155; }
 .cb-opp.out { opacity: .5; }
-.cb-opp .meta { font-size: .8rem; color: var(--muted); }
+.cb-opp .cb-meta { font-size: .8rem; color: var(--muted); }
 .turn-tag { position: absolute; top: -9px; inset-inline-start: 8px; background: var(--brass); color: #2a1c06; font-style: normal; font-size: .72rem; font-weight: 700; padding: 0 8px; border-radius: 99px; }
 .cb-table { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 14px 10px; border-radius: 16px;
   background: radial-gradient(circle at 50% 40%, var(--carpet) 0%, var(--carpet-dk) 100%); border: 2px solid #a8404c; }
@@ -120,7 +123,7 @@ button.cb-card:hover:not(:disabled) { transform: translateY(-4px); }
 .cb-results { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; text-align: start; }
 .cb-results li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
 .cb-results li.win { border-color: var(--brass); background: var(--panel2); }
-.cb-results .meta { margin-inline-start: auto; color: var(--muted); font-size: .88rem; }
+.cb-results .cb-meta { margin-inline-start: auto; color: var(--muted); font-size: .88rem; }
 .cb-results .xp { min-width: 5.5em; text-align: end; color: var(--brass); font-weight: 700; }
 
 /* عام */
@@ -132,3 +135,16 @@ button.cb-card:hover:not(:disabled) { transform: translateY(-4px); }
 .cb-dialog:focus { outline: none; }
 .cb-rules { padding-inline-start: 1.2em; display: grid; gap: 6px; font-size: .95rem; }
 @media (min-width: 700px) { .cb-card { width: 96px; height: 134px; } .cb-card .nm { font-size: .82rem; } }
+
+/* زر «لي فجّرها» في شاشة الأنماط: بتصميمه الخاص (بنفسجي وسدو ونحاس)، لا بتصميم صكّها. خمسة أزرار بدل أربعة. */
+.modes-stage.five .mode { left: 6%; width: 88%; }
+.modes-stage.five .mode.m1 { top: 11%; } .modes-stage.five .mode.m2 { top: 28.2%; } .modes-stage.five .mode.m3 { top: 45.4%; }
+.modes-stage.five .mode.m4 { top: 62.6%; } .modes-stage.five .mode.m5 { top: 79.8%; }
+.mode.m5 { aspect-ratio: 900 / 371; }
+.mode.m5 .cbm-card { display: flex; align-items: center; gap: 4cqw; width: 100%; height: 100%; padding: 0 6cqw; border-radius: 6cqw;
+  background: linear-gradient(135deg, #16101f 0%, #2f2342 55%, #4e1420 100%); border: .9cqw solid #d9a441;
+  box-shadow: 0 1.6cqw 1.8cqw rgba(0,0,0,.45), inset 0 0 0 .6cqw #16101f; color: #f1e3c6; text-align: start; }
+.mode.m5 .cbm-art { width: 24cqw; height: 24cqw; flex: none; }
+.mode.m5 .cbm-text { display: flex; flex-direction: column; gap: 1cqw; }
+.mode.m5 .cbm-text b { font: 400 11cqw/1.15 'Lalezar', system-ui, sans-serif; color: #d9a441; }
+.mode.m5 .cbm-text small { font: 600 4.4cqw/1.3 'IBM Plex Sans Arabic', sans-serif; color: #b7a9c9; }

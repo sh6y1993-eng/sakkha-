@@ -31,7 +31,7 @@ export function End({ app }: { app: CbApp }) {
             <li key={p.uid} className={p.uid === res.winner ? 'win' : ''} data-testid={`res-${name(p.uid)}`}>
               <Avatar index={avatar(p.uid)} name={name(p.uid)} size={36} />
               <b>{name(p.uid)}{p.uid === uid ? ' (أنت)' : ''}</b>
-              <span className="meta">
+              <span className="cb-meta">
                 {void_ ? 'ملغاة' : p.uid === res.winner ? 'الفائز' : o.withdrew ? 'انسحب' : p.status === 'bomb' ? 'انفجرت عنده' : 'أكمل'}
               </span>
               <span className="xp">{void_ ? '—' : `+${o.xp} خبرة`}</span>

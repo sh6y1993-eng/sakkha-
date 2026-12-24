@@ -51,10 +51,10 @@ export function Match({ app }: { app: CbApp }) {
 
       <section className="cb-opps" aria-label="اللاعبون">
         {m.players.filter((p) => p.uid !== uid).map((p) => (
-          <div key={p.uid} className={`cb-opp ${m.turn?.uid === p.uid ? 'turn' : ''} ${p.status !== 'alive' ? 'out' : ''}`} data-testid={`opp-${nameOf(p.uid)}`}>
+          <div key={p.uid} className={`cb-opp ${m.turn?.uid === p.uid ? 'cb-on-turn' : ''} ${p.status !== 'alive' ? 'out' : ''}`} data-testid={`opp-${nameOf(p.uid)}`}>
             <Avatar index={avatarOf(p.uid)} name={nameOf(p.uid)} size={36} />
             <b>{nameOf(p.uid)}</b>
-            <span className="meta">
+            <span className="cb-meta">
               {p.status === 'alive' ? `${p.handCount} بطاقات` : p.status === 'bomb' ? 'انفجرت عنده' : 'انسحب'}
               {p.status === 'alive' && p.offline ? ' · منقطع' : ''}
             </span>

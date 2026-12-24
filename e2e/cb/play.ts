@@ -85,7 +85,7 @@ try {
   const code = await createRoom(host);
   await host.page.screenshot({ path: `${shots}/03-wait-1.png` });
   assert.match(code, /^[A-HJKMNP-Z]\d{4}$/);
-  const guest = await openPlayer(browser, `${server.url}?room=${code}`, 'نورة'); all.push(guest);
+  const guest = await openPlayer(browser, `${server.url}?cb=${code}`, 'نورة'); all.push(guest);
   assert.equal(await guest.page.getByTestId('cb-join-code').inputValue(), code, 'رابط الدعوة يعبّئ الرمز');
   await joinRoom(guest, code, false);
   const third = await open('فهد');
