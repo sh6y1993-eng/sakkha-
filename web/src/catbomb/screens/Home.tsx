@@ -12,7 +12,7 @@ const sec = (ms: number) => `${ms / 1000} ثانية`;
 
 export function Rules({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="قواعد لي فجّرها" onClose={onClose}>
+    <Dialog title="قواعد فجّرها" onClose={onClose}>
       <ul className="cb-rules">
         <li>من {MIN_PLAYERS} إلى {MAX_PLAYERS} لاعبين. كل لاعب يبدأ بـ{HAND_SIZE} بطاقات وكرت تفكيك واحد.</li>
         <li>في رزمة السحب قنابل عددها أقل من عدد اللاعبين الأحياء بواحد. آخر لاعب يبقى حياً يفوز.</li>
@@ -48,7 +48,7 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
   };
   return (
     <main className="cb-home" data-testid="cb-home">
-      <h1 className="cb-title">لي فجّرها</h1>
+      <h1 className="cb-title">فجّرها</h1>
       <p className="cb-sub">لعبة ديوانية بين الأصدقاء: اسحب بحذر، ولا تخلّي القطة تنفجر فيك.</p>
 
       <label className="cb-field">
@@ -79,7 +79,7 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
         <button className="cb-btn quiet" onClick={() => setRules(true)}>قواعد اللعبة</button>
         {onExit && <button className="cb-btn quiet" data-testid="cb-exit" onClick={onExit}>الرجوع إلى صكّها</button>}
       </div>
-      {total !== null && <p className="cb-note" data-testid="cb-xp">خبرتك المشتركة مع صكّها: {total} (لي فجّرها {app.xp!.cb})</p>}
+      {total !== null && <p className="cb-note" data-testid="cb-xp">خبرتك المشتركة مع صكّها: {total} (فجّرها {app.xp!.cb})</p>}
       {rules && <Rules onClose={() => setRules(false)} />}
     </main>
   );

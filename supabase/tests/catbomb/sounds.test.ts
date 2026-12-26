@@ -13,7 +13,7 @@ const base = (over: Partial<PublicView> = {}): PublicView => ({
   window: null, reinsert: null, exits: [], turnNo: 1, result: null, ...over,
 } as PublicView);
 
-describe('أصوات لي فجّرها', () => {
+describe('أصوات فجّرها', () => {
   it('لا صوت عند أول تحميل', () => expect(soundFor(null, base(), 'me')).toBeNull());
   it('دوري يبدأ: turn', () => expect(soundFor(base(), base({ turn: { uid: 'me', owed: 1 } }), 'me')).toBe('turn'));
   it('دور غيري لا يُسمع', () => expect(soundFor(base({ turn: { uid: 'me', owed: 1 } }), base(), 'me')).toBeNull());

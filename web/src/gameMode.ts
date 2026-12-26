@@ -1,5 +1,5 @@
 /**
- * أيّ لعبة تظهر الآن داخل التطبيق: صكّها (الافتراضي) أو «لي فجّرها».
+ * أيّ لعبة تظهر الآن داخل التطبيق: صكّها (الافتراضي) أو «فجّرها».
  * مخزن صغير مستقل كي لا نمسّ شاشات صكّها: زر النمط يستدعي openCatBomb()، وRoot يبدّل الشاشة.
  * يُحفظ الاختيار في sessionStorage فيبقى عند إعادة تحميل الصفحة، ولا يلزم لاعباً جديداً فتح تبويب آخر.
  */
@@ -10,7 +10,7 @@ const KEY = 'sakkha.game';
 
 function initial(): Game {
   try {
-    // رابط دعوة لي فجّرها يحمل ?cb=رمز
+    // رابط دعوة فجّرها يحمل ?cb=رمز
     if (new URLSearchParams(location.search).has('cb')) return 'catbomb';
     return sessionStorage.getItem(KEY) === 'catbomb' ? 'catbomb' : 'sakkha';
   } catch { return 'sakkha'; }

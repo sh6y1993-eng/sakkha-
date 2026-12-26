@@ -1,5 +1,5 @@
 /**
- * فحص الدمج: صفحة صكّها الرئيسية → أنماط اللعب → «لي فجّرها» → الرجوع، على نسخة الإنتاج المبنية (web/dist)
+ * فحص الدمج: صفحة صكّها الرئيسية → أنماط اللعب → «فجّرها» → الرجوع، على نسخة الإنتاج المبنية (web/dist)
  * وفوق Supabase الحقيقي (دخول مجهول فقط، بلا إنشاء غرف). يتحقق من: زر النمط، تبديل الشاشة، مشاركة الاسم،
  * عدم تسرّب التصميم بين اللعبتين، رابط الدعوة ?cb=، الاستعادة بعد إعادة التحميل، وخلوّ الأخطاء.
  * التشغيل: npm run build && npm run test:cb:integration
@@ -43,7 +43,7 @@ try {
   await page.goto(base + '/');
   await page.locator('.hs-play').waitFor({ timeout: 20000 });
   const sakkhaBg = await bg();
-  ok(!(await page.locator('.cb-root').count()), 'صفحة صكّها لا تحوي أي عنصر من لي فجّرها');
+  ok(!(await page.locator('.cb-root').count()), 'صفحة صكّها لا تحوي أي عنصر من فجّرها');
   await page.screenshot({ path: `${shots}/1-sakkha-home.png` });
 
   await page.locator('.hs-play').click();
@@ -55,20 +55,20 @@ try {
 
   await page.getByTestId('mode-catbomb').click();
   await page.getByTestId('cb-home').waitFor({ timeout: 20000 });
-  ok(await page.getByTestId('cb-name').inputValue() === 'فهد', 'اسم صكّها ظهر جاهزاً في لي فجّرها');
-  ok((await page.locator('h1.cb-title').textContent()) === 'لي فجّرها', 'العنوان: لي فجّرها');
+  ok(await page.getByTestId('cb-name').inputValue() === 'فهد', 'اسم صكّها ظهر جاهزاً في فجّرها');
+  ok((await page.locator('h1.cb-title').textContent()) === 'فجّرها', 'العنوان: فجّرها');
   ok(!(await page.locator('.hs-play').count()), 'شاشة صكّها أُزيلت');
   const cbBg = await bg();
-  ok(cbBg !== sakkhaBg, `خلفية لي فجّرها (${cbBg}) غير خلفية صكّها (${sakkhaBg})`);
+  ok(cbBg !== sakkhaBg, `خلفية فجّرها (${cbBg}) غير خلفية صكّها (${sakkhaBg})`);
   const h1 = await page.locator('h1.cb-title').evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.fontFamily.includes('Lalezar'), s.fontSize]; });
-  ok(h1[0] === 'rgb(217, 164, 65)' && h1[1] === true, `عنوان لي فجّرها بألوانه وخطه الخاصين ${JSON.stringify(h1)}`);
+  ok(h1[0] === 'rgb(217, 164, 65)' && h1[1] === true, `عنوان فجّرها بألوانه وخطه الخاصين ${JSON.stringify(h1)}`);
   const inp = await page.getByTestId('cb-name').evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor]; });
-  ok(inp[0] === 'rgb(22, 16, 31)', `حقل الاسم بتصميم لي فجّرها ${JSON.stringify(inp)}`);
+  ok(inp[0] === 'rgb(22, 16, 31)', `حقل الاسم بتصميم فجّرها ${JSON.stringify(inp)}`);
   await page.screenshot({ path: `${shots}/3-catbomb-home.png` });
 
   await page.reload();
   await page.getByTestId('cb-home').waitFor({ timeout: 20000 });
-  ok(true, 'إعادة التحميل تبقيك في لي فجّرها');
+  ok(true, 'إعادة التحميل تبقيك في فجّرها');
 
   await page.getByTestId('cb-exit').click();
   await page.locator('.hs-play').waitFor({ timeout: 20000 });
@@ -81,7 +81,7 @@ try {
   invite.on('pageerror', (e) => errors.push(e.message));
   await invite.goto(base + '/?cb=ABCDE');
   await invite.getByTestId('cb-home').waitFor({ timeout: 20000 });
-  ok(await invite.getByTestId('cb-join-code').inputValue() === 'ABCDE', 'رابط الدعوة ?cb= يفتح لي فجّرها ويعبّئ الرمز');
+  ok(await invite.getByTestId('cb-join-code').inputValue() === 'ABCDE', 'رابط الدعوة ?cb= يفتح فجّرها ويعبّئ الرمز');
   await invite.close();
 
   const standalone = await context.newPage();

@@ -4,7 +4,7 @@ import { openCatBomb } from '../gameMode';
 /**
  * أنماط اللعب. «1 ضد 1 سريع» و«تحدي الأصدقاء» يعملان فعلاً.
  * «1 ضد 1» يفتح اختيار الخصم (لاعب أو الذكاء الاصطناعي) في Home.
- * «لي فجّرها» لعبة مستقلة (من 2 إلى 6 لاعبين) تفتح بتصميمها الخاص، وتشارك صكّها الحساب والاسم فقط.
+ * «فجّرها» لعبة مستقلة (من 2 إلى 6 لاعبين) تفتح بتصميمها الخاص، وتشارك صكّها الحساب والاسم فقط.
  * البطولة والتدريب غير مبنيين بعد (قواعدهما لم تُحدَّد)، لذلك تظهر معطّلة وبعبارة «قريباً».
  */
 export function Modes({ busy, onQuick, onFriends, onClose }: {
@@ -35,7 +35,7 @@ export function Modes({ busy, onQuick, onFriends, onClose }: {
         <button className="mode m4 soon" disabled aria-label="طور التدريب — قريباً">
           <img src="/modes/training.webp" alt="" /><span>قريباً</span>
         </button>
-        <button className="mode m5" onClick={openCatBomb} aria-label="لي فجّرها: لعبة جماعية من 2 إلى 6 لاعبين" data-testid="mode-catbomb">
+        <button className="mode m5" onClick={openCatBomb} aria-label="فجّرها: لعبة جماعية من 2 إلى 6 لاعبين" data-testid="mode-catbomb">
           <span className="cbm-card" aria-hidden="true">
             <svg className="cbm-art" viewBox="0 0 120 120" fill="none">
               <path d="M30 40 L38 14 L56 32 Z M90 40 L82 14 L64 32 Z" fill="#241a33" stroke="#d9a441" strokeWidth="3" strokeLinejoin="round" />
@@ -46,7 +46,7 @@ export function Modes({ busy, onQuick, onFriends, onClose }: {
               <ellipse cx="46" cy="70" rx="5" ry="7" fill="#f1e3c6" /><ellipse cx="74" cy="70" rx="5" ry="7" fill="#f1e3c6" />
               <path d="M52 88 Q60 95 68 88" stroke="#f1e3c6" strokeWidth="3.5" strokeLinecap="round" />
             </svg>
-            <span className="cbm-text"><b>لي فجّرها</b><small>من 2 إلى 6 لاعبين</small></span>
+            <span className="cbm-text"><b>فجّرها</b><small>من 2 إلى 6 لاعبين</small></span>
           </span>
         </button>
       </div>

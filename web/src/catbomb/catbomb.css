@@ -136,7 +136,7 @@ button.cb-card:hover:not(:disabled) { transform: translateY(-4px); }
 .cb-rules { padding-inline-start: 1.2em; display: grid; gap: 6px; font-size: .95rem; }
 @media (min-width: 700px) { .cb-card { width: 96px; height: 134px; } .cb-card .nm { font-size: .82rem; } }
 
-/* زر «لي فجّرها» في شاشة الأنماط: بتصميمه الخاص (بنفسجي وسدو ونحاس)، لا بتصميم صكّها. خمسة أزرار بدل أربعة. */
+/* زر «فجّرها» في شاشة الأنماط: بتصميمه الخاص (بنفسجي وسدو ونحاس)، لا بتصميم صكّها. خمسة أزرار بدل أربعة. */
 .modes-stage.five .mode { left: 6%; width: 88%; }
 .modes-stage.five .mode.m1 { top: 11%; } .modes-stage.five .mode.m2 { top: 28.2%; } .modes-stage.five .mode.m3 { top: 45.4%; }
 .modes-stage.five .mode.m4 { top: 62.6%; } .modes-stage.five .mode.m5 { top: 79.8%; }
