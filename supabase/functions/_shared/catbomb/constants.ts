@@ -8,7 +8,7 @@ export const MAX_PLAYERS = 6;
 /** الرزمة الأساسية: 42 بطاقة (22 فعل + 20 قطة). */
 export const BASE_COUNTS = {
   attack: 4, // عدّيها ودبّلها
-  skip: 4, // عدّيها
+  skip: 4, // فوّتها
   shuffle: 4, // خلّطها
   peek: 5, // لمحة
   nope: 5, // اهدا على نفسك
@@ -42,7 +42,7 @@ export const XP_COMPLETED = 5;
 /** الأسماء العربية المعتمدة للبطاقات (مصدر وحيد للواجهة والقواعد). */
 export const CARD_NAMES_AR = {
   attack: 'عدّيها ودبّلها',
-  skip: 'عدّيها',
+  skip: 'فوّتها',
   shuffle: 'خلّطها',
   peek: 'لمحة',
   nope: 'اهدا على نفسك',

@@ -164,7 +164,7 @@ describe('نافذة الرد والمهل', () => {
     expect(late.changed).toBe(true);
     expect(late.events.some((e) => e.t === 'window_closed')).toBe(true);
     expect(view(id).phase).toBe('turn');
-    expect(activeUid(id)).not.toBe(active); // «عدّيها» نُفّذت
+    expect(activeUid(id)).not.toBe(active); // «فوّتها» نُفّذت
   });
   it('انتهاء مهلة الدور: tick من لاعب آخر يسحب عن صاحب الدور ويسجّل مهلة', async () => {
     const { code, id } = await started(3);

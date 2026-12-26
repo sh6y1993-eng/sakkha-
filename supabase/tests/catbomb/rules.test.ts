@@ -213,8 +213,8 @@ describe('عدّيها ودبّلها', () => {
   });
 });
 
-describe('عدّيها وخلّطها ولمحة', () => {
-  it('عدّيها: تنهي دوراً واحداً بلا سحب، وعليك دوران → يبقى دور', () => {
+describe('فوّتها وخلّطها ولمحة', () => {
+  it('فوّتها: تنهي دوراً واحداً بلا سحب، وعليك دوران → يبقى دور', () => {
     const s = mk(3, { hands: { 0: hand('skip', 'skip') } });
     s.turn.owed = 2;
     const r = playAndClose(s, { type: 'play', uid: 'u0', card: 'skip' });
@@ -354,7 +354,7 @@ describe('«اهدا على نفسك» (نافذة الرد)', () => {
     expect(end.state.discard.filter((x) => x === 'cat_pearl')).toHaveLength(2);
     expect(end.events.map((e) => e.t)).not.toContain('steal');
   });
-  it('عدّيها الملغاة لا تنهي الدور', () => {
+  it('فوّتها الملغاة لا تنهي الدور', () => {
     const s = mk(3, { hands: { 0: hand('skip'), 1: hand('nope') } });
     let r = act(s, { type: 'play', uid: 'u0', card: 'skip' }, 100);
     r = act(r.state, { type: 'nope', uid: 'u1', chainLen: 1 }, 200);

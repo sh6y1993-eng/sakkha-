@@ -104,12 +104,12 @@ describe('منطق واجهة قنبلة القط على حالات المحرك
     await edit(id, (s) => { s.players.find((p) => p.uid === active)!.hand.push('skip'); });
     await play.act(active, code, { type: 'play', card: 'skip' });
     const v1 = (await viewOf(U(1), code)).match!;
-    expect(feedFrom(v0, v1, name)).toEqual([`${active} لعب «عدّيها»`]);
+    expect(feedFrom(v0, v1, name)).toEqual([`${active} لعب «فوّتها»`]);
     clock += 4_100;
     await play.tick(active, code);
     const v2 = (await viewOf(U(1), code)).match!;
     const lines = feedFrom(v1, v2, name);
-    expect(lines[0]).toBe('مرّت «عدّيها»');
+    expect(lines[0]).toBe('مرّت «فوّتها»');
     expect(lines.some((l) => l.startsWith('الدور على '))).toBe(true);
     // سحب عادي
     const next = v2.turn!.uid;
