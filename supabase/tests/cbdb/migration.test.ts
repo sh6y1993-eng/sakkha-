@@ -821,4 +821,35 @@ describe('CbPlayService فوق جداول الترحيل', () => {
     expect((await viewOf(t.id)).players.find((p) => p.uid === t.u[1])!.offline).toBe(false);
     await invariantSweep();
   });
+  it('اللعب ضد البوت فوق Postgres: قيود الغرفة، مستوى من cb_xp_log، خبرة مخفّضة وبوت بلا خبرة، والمغادرة تغلق', async () => {
+    const svc = mkSvc(pg, 41);
+    const play = new CbPlayService(svc);
+    const me = randomUUID();
+    // خبرة سابقة 500 ⇒ بوت صعب (تُقرأ من الجدول عبر المسار الافتراضي cbXpTotal)
+    await rows(`insert into cb_xp_log (match_id, user_id, room_code, match_no, xp, result, withdrew, created_at)
+      values ('old-1', ${literal(me)}, 'OLD01', 1, 500, 'win', false, 1)`);
+    const { code, level } = await svc.createBotRoom(me, 'لاعب', { avatar: 2 });
+    expect(level).toBe('hard');
+    expect(await val(`select count(*) from cb_user_rooms where room_code = ${literal(code)}`)).toBe('2'); // أنا والبوت
+    await svc.setReady(me, code, true);
+    clock.t += 3000;
+    const { matchId } = await svc.startMatch(me, code);
+    expect(matchId.startsWith('bot-')).toBe(true);
+    for (let i = 0; i < 800; i++) {
+      clock.t += 1100;
+      const v = await viewOf(matchId);
+      if (v.phase === 'ended') break;
+      if (v.phase === 'reinsert' && v.reinsert!.uid === me) await play.act(me, code, { type: 'reinsert', position: 1 });
+      else if (v.phase === 'turn' && v.turn!.uid === me) await play.act(me, code, { type: 'draw' });
+      else await play.tick(me, code);
+    }
+    expect((await viewOf(matchId)).phase).toBe('ended');
+    expect(await rows(`select user_id from cb_xp_log where match_id = ${literal(matchId)}`)).toEqual([me]); // صفي أنا وحدي، لا صف للبوت
+    expect(['10', '2']).toContain(await val(`select xp from cb_xp_log where match_id = ${literal(matchId)}`));
+    expect((await svc.getRoomView(me, code)).solo).toBe(true);
+    // أحدهم يلعب ضد البوت ثم يغادر ⇒ تُغلق الغرفة ويزول مؤشر البوت
+    expect((await svc.leaveRoom(me, code)).closed).toBe(true);
+    expect(await val(`select count(*) from cb_user_rooms where room_code = ${literal(code)}`)).toBe('0');
+    await invariantSweep();
+  }, 60_000);
 });

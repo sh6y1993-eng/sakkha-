@@ -44,6 +44,12 @@ function select(path: string): Statement {
       'rematch', coalesce((select jsonb_agg(m.user_id order by m.ord) from public.cb_room_members m where m.room_code = r.code and m.rematch), '[]'::jsonb)
     ) as data from public.cb_rooms r where r.code = $1`, id);
   }
+  if (root === 'cbXpTotal') {
+    // مسار افتراضي cbXpTotal/{uid}/{since}: قراءة فقط من cb_xp_log (بلا جدول جديد)
+    return one(`select jsonb_build_object('total', coalesce(sum(xp), 0)::bigint,
+      'bot', coalesce(sum(xp) filter (where match_id like 'bot-%' and created_at >= $2::bigint), 0)::bigint) as data
+      from public.cb_xp_log where user_id = $1`, id, uid);
+  }
   if (root === 'cbUser') return one(`select jsonb_build_object('code', room_code) as data from public.cb_user_rooms where user_id = $1`, id);
   if (root === 'cbMatches') return one(`select jsonb_build_object('code', room_code, 'state', state, 'createdAt', created_at) as data from public.cb_matches where id = $1`, id);
   if (root === 'cbViews') return one(`select jsonb_build_object('code', room_code, 'view', view) as data from public.cb_match_views where match_id = $1`, id);

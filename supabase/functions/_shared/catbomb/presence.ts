@@ -4,6 +4,7 @@
  * القواعد: من فاتته نبضتان (12 ث) يصير منقطعاً، ومهلة العودة 10 ث والتعليق عند انقطاع الجميع يتولاهما المحرك.
  */
 import { HEARTBEAT_MS, SILENT_AFTER_MS, VOID_ALL_OFFLINE_MS } from './constants.ts';
+import { isBotUid } from './bot.ts';
 import { playerOf, setOffline, tick } from './engine.ts';
 import type { ActionResult, CbState, Rng } from './types.ts';
 
@@ -21,6 +22,7 @@ export function observe(state: CbState, now: number, rng: Rng, who: string | nul
   const alive = state.players.filter((p) => p.status === 'alive');
   const seen: Record<string, number> = { ...(state.seen ?? {}) };
   for (const p of alive) seen[p.uid] ??= now;
+  for (const p of alive) if (isBotUid(p.uid)) seen[p.uid] = now; // البوت حاضر دائماً: لا ينقطع ولا يُعدّ غائباً
   const prior = who ? seen[who] : undefined;
 
   // انقطع الجميع مدة تكفي للإلغاء (12 ث + 60 ث) ولم يستدعِ أحد الخدمة: يُحسب الإلغاء كأنه جرى في وقته

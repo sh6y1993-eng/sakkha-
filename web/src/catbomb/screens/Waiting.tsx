@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../../../../supabase/functions/_shared/catbomb/constants';
+import { LEVEL_AR, MAX_PLAYERS, MIN_PLAYERS } from '../../../../supabase/functions/_shared/catbomb/constants';
 import { Avatar } from '../components/Common';
 import { useCountdown } from '../components/Common';
 import type { CbApp } from '../useCatBomb';
@@ -18,14 +18,18 @@ export function Waiting({ app }: { app: CbApp }) {
   return (
     <main className="cb-wait" data-testid="cb-wait">
       <h1>غرفة الانتظار</h1>
-      <button className="cb-roomcode" data-testid="cb-room-code" onClick={copy} aria-label={`رمز الغرفة ${v.code}، اضغط لنسخ رابط الدعوة`}>{v.code}</button>
-      <p className="cb-note" role="status">{copied ? 'نُسخ رابط الدعوة' : 'اضغط على الرمز لنسخ رابط الدعوة وأرسله لأصحابك'}</p>
+      {v.solo
+        ? <p className="cb-note" data-testid="cb-solo-info" role="status">مباراة ضد البوت · مستوى البوت: {LEVEL_AR[v.players.find((p) => p.bot)!.bot!]} (من خبرتك)</p>
+        : <>
+          <button className="cb-roomcode" data-testid="cb-room-code" onClick={copy} aria-label={`رمز الغرفة ${v.code}، اضغط لنسخ رابط الدعوة`}>{v.code}</button>
+          <p className="cb-note" role="status">{copied ? 'نُسخ رابط الدعوة' : 'اضغط على الرمز لنسخ رابط الدعوة وأرسله لأصحابك'}</p>
+        </>}
 
       <ul className="cb-seats" aria-label="اللاعبون">
         {v.players.map((p) => (
           <li key={p.uid} data-testid={`seat-${p.name}`}>
             <Avatar index={p.avatar} name={p.name} />
-            <span className="who">{p.name}{p.uid === app.uid ? ' (أنت)' : ''}{p.uid === v.hostUid ? ' · المضيف' : ''}</span>
+            <span className="who">{p.name}{p.uid === app.uid ? ' (أنت)' : ''}{p.bot ? ` · ${LEVEL_AR[p.bot]}` : p.uid === v.hostUid ? ' · المضيف' : ''}</span>
             <span className={`state ${p.ready ? 'ok' : ''}`}>{p.ready ? 'جاهز' : 'ينتظر'}</span>
           </li>
         ))}

@@ -4,6 +4,7 @@
  * الحالة السرّية لا تغادر الخادم: يعود للعميل أحداث علنية فقط، ويقرأ صورته من الجداول بسياسات RLS.
  */
 import { applyAction, setOffline, tick } from './engine.ts';
+import { isBotUid, stepBots } from './bot.ts';
 import { observe } from './presence.ts';
 import type { ActionResult, CbAction, CbEvent, CbState, Rng } from './types.ts';
 import { cleanCode, roomError } from './rooms.ts';
@@ -41,6 +42,15 @@ export function parseAction(uid: string, raw: unknown): CbAction {
   }
 }
 
+/** بعد أي طلب: إن كان في المباراة بوت وحان موعد حركته يلعب في المعاملة نفسها. */
+function withBots(r: ActionResult | null, state: CbState, now: number, rng: Rng): ActionResult | null {
+  const base = r?.state ?? state;
+  if (base.phase === 'ended' || !base.players.some((p) => isBotUid(p.uid))) return r;
+  const b = stepBots(base, now, rng);
+  if (!b) return r;
+  return r ? { state: b.state, events: [...r.events, ...b.events], private: [...r.private, ...b.private] } : b;
+}
+
 export interface PlayResult { changed: boolean; ended: boolean; events: CbEvent[] }
 
 /** يضم نتيجتين متتاليتين (الحضور ثم الحركة). */
@@ -59,7 +69,7 @@ export class CbPlayService {
     return this.rooms.mutateMatch(uid, rawCode, (state, now, rng: Rng) => {
       const seen = observe(state, now, rng, uid);
       if (seen?.state.phase === 'ended') return seen;
-      return then(seen, state, (s) => applyAction(s, action, now, rng));
+      return withBots(then(seen, state, (s) => applyAction(s, action, now, rng)), state, now, rng);
     });
   }
 
@@ -68,13 +78,16 @@ export class CbPlayService {
     return this.rooms.mutateMatch(uid, rawCode, (state, now, rng: Rng) => {
       const seen = observe(state, now, rng, uid);
       if (seen?.state.phase === 'ended') return seen;
-      return then(seen, state, (s) => tick(s, now, rng));
+      return withBots(then(seen, state, (s) => tick(s, now, rng)), state, now, rng);
     });
   }
 
   /** نبضة حضور (كل 6 ث): تسجّل ظهور اللاعب وتعيده «متصلاً»، وتفحص صمت الباقين. */
   async heartbeat(uid: string, rawCode: unknown): Promise<PlayResult> {
-    return this.rooms.mutateMatch(uid, rawCode, (state, now, rng: Rng) => observe(state, now, rng, uid));
+    return this.rooms.mutateMatch(uid, rawCode, (state, now, rng: Rng) => {
+      const seen = observe(state, now, rng, uid);
+      return seen?.state.phase === 'ended' ? seen : withBots(seen, state, now, rng);
+    });
   }
 
   /** إبلاغ اللاعب بانقطاعه (إغلاق الصفحة): يبدأ عدّ مهلة العودة (10 ث). لا يؤثر على غيره. */

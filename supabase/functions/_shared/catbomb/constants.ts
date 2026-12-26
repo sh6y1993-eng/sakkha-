@@ -64,3 +64,21 @@ export const ROOM_IDLE_PLAYING_MS = 3 * 3_600_000; // شبكة أمان فقط؛
 export const ROOM_RETENTION_MS = 7 * 24 * 3_600_000; // الاحتفاظ بالغرف المغلقة والمباريات المنتهية 7 أيام من نهايتها/إغلاقها الفعلي
 export const ROOM_SWEEP_EVERY_MS = 60_000; // أقصى تكرار للتنظيف الكسول داخل نسخة خدمة واحدة
 export const ROOM_CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // بلا I وL وO لتفادي الالتباس
+
+/**
+ * اللعب ضد البوت (قرارات المستخدم، 26 ديسمبر): الصعوبة من مجموع خبرة اللاعب في فجّرها:
+ * سهل أقل من 100، متوسط من 100 إلى 499، صعب من 500. خبرة المباراة ضد البوت مخفّضة بنصف،
+ * وبسقف يومي (آخر 24 ساعة). الرقم 50 اقتراحي من التنفيذ لأن القرار لم يحدّده، ويُعدَّل هنا وحده.
+ */
+export const BOT_MEDIUM_FROM_XP = 100;
+export const BOT_HARD_FROM_XP = 500;
+export const BOT_XP_WIN = 10;
+export const BOT_XP_COMPLETED = 2;
+export const BOT_XP_DAILY_CAP = 50;
+export const BOT_XP_WINDOW_MS = 24 * 3_600_000;
+/** زمن «تفكير» البوت: يلعب بعد بداية دوره/النافذة بهذه المدة (من 1.0 إلى نحو 2.6 ث). */
+export const BOT_THINK_MIN_MS = 1_000;
+export const BOT_THINK_SPAN_MS = 1_600;
+
+export type BotLevel = 'easy' | 'medium' | 'hard';
+export const LEVEL_AR: Record<BotLevel, string> = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };

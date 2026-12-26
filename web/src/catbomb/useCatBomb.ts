@@ -14,6 +14,7 @@ import type { PublicView } from '../../../supabase/functions/_shared/catbomb/vie
 
 const POLL_MS = 1000;
 const TICK_SAFETY_MS = 4000;
+const BOT_TICK_MS = 1000; // ضد البوت: الخادم لا يلعب إلا حين يُستدعى، فنستدعيه كل ثانية
 const TOUCH_MS = 120_000;
 const KEY = 'catbomb.profile';
 
@@ -47,6 +48,8 @@ export interface CbApp {
   feed: string[];
   xp: { cb: number; sakkha: number } | null;
   create(name: string, avatar: number): Promise<void>;
+  /** غرفة ضد البوت: صعوبته من خبرتك (يحددها الخادم). */
+  createBot(name: string, avatar: number): Promise<void>;
   join(name: string, code: string, avatar: number): Promise<boolean>;
   ready_(ready: boolean): Promise<void>;
   leave(): Promise<void>;
@@ -162,9 +165,9 @@ export function useCatBomb(): CbApp {
     const fire = () => { void call('tick', { code }).then(() => pull()).catch(() => {}); };
     const wait = due === null ? null : Math.max(0, due - (Date.now() + offsetRef.current)) + 150;
     const one = wait === null ? undefined : setTimeout(fire, wait);
-    const safety = setInterval(fire, TICK_SAFETY_MS);
+    const safety = setInterval(fire, view?.solo ? BOT_TICK_MS : TICK_SAFETY_MS);
     return () => { clearTimeout(one); clearInterval(safety); };
-  }, [code, status, due, call, pull]);
+  }, [code, status, due, call, pull, view?.solo]);
 
   // بدء المباراة بعد انتهاء العدّ (أي عضو يستدعيها والخادم يضمن مرة واحدة)
   const startAt = view?.status === 'waiting' ? view.startAt : null;
@@ -191,6 +194,10 @@ export function useCatBomb(): CbApp {
     ready, uid, view, code, offset, busy, error, offline, feed, xp,
     async create(name, avatar) {
       const r = await guarded(() => call<{ code: string }>('createRoom', { name, avatar }));
+      if (r) enter(r.code);
+    },
+    async createBot(name, avatar) {
+      const r = await guarded(() => call<{ code: string }>('createBotRoom', { name, avatar }));
       if (r) enter(r.code);
     },
     async join(name, c, avatar) {

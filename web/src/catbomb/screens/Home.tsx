@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   CONSECUTIVE_TIMEOUTS_TO_WITHDRAW, HAND_SIZE, MAX_PLAYERS, MIN_PLAYERS, NOPE_WINDOW_MS, REINSERT_MS, TURN_MS, XP_COMPLETED, XP_WIN,
+  BOT_HARD_FROM_XP, BOT_MEDIUM_FROM_XP, BOT_XP_DAILY_CAP, BOT_XP_WIN, BOT_XP_COMPLETED,
 } from '../../../../supabase/functions/_shared/catbomb/constants';
 import { Avatar, Dialog, avatarColor } from '../components/Common';
 import { CardFace } from '../components/CardFace';
@@ -23,6 +24,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
         <li>زوج من القطة نفسها: تسرق بطاقة عشوائية من لاعب تختاره.</li>
         <li>مهلة الدور {sec(TURN_MS)}. إن انتهت تُسحب لك بطاقة تلقائياً، وبعد {CONSECUTIVE_TIMEOUTS_TO_WITHDRAW} مهلات متتالية تنسحب.</li>
         <li>الخبرة: الفائز {XP_WIN}، ومن أكمل المباراة دون انسحاب {XP_COMPLETED}، والمنسحب 0.</li>
+        <li>ضد البوت: الصعوبة من مجموع خبرتك (سهل أقل من {BOT_MEDIUM_FROM_XP}، متوسط حتى {BOT_HARD_FROM_XP - 1}، صعب من {BOT_HARD_FROM_XP}). البوت يلعب بقواعدنا نفسها ولا يرى أوراقك. الخبرة ضده: الفائز {BOT_XP_WIN}، ومن أكمل {BOT_XP_COMPLETED}، وبحد أقصى {BOT_XP_DAILY_CAP} كل 24 ساعة.</li>
       </ul>
       <div className="cb-fan" aria-hidden="true">
         {(['cat_dalla', 'cat_ghutra', 'cat_pearl', 'cat_ship'] as const).map((c) => <CardFace key={c} type={c} small />)}
@@ -68,6 +70,8 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
 
       <div className="cb-menu">
         <button className="cb-btn gold" data-testid="cb-create" disabled={app.busy} onClick={() => valid() && void app.create(name.trim(), avatar)}>إنشاء غرفة</button>
+        <button className="cb-btn" data-testid="cb-solo" disabled={app.busy} onClick={() => valid() && void app.createBot(name.trim(), avatar)}>العب ضد البوت</button>
+        <p className="cb-note cb-solo-note">صعوبة البوت تتحدد من خبرتك: سهل، متوسط، أو صعب. خبرة هذه المباريات مخفّضة وبسقف يومي.</p>
         <div className="cb-join">
           <label className="cb-field">
             <span>رمز الغرفة</span>

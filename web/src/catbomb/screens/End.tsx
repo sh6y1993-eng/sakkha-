@@ -39,6 +39,7 @@ export function End({ app }: { app: CbApp }) {
           );
         })}
       </ul>
+      {v.solo && !void_ && <p className="cb-note" data-testid="cb-solo-xp">ضد البوت الخبرة مخفّضة وبسقف يومي{mine && mine.xp === 0 && !mine.withdrew ? '، وقد بلغت سقف اليوم فلا خبرة هنا' : ''}.</p>}
       {app.xp && <p className="cb-note" data-testid="cb-xp-total">خبرتك المشتركة مع صكّها: {app.xp.cb + app.xp.sakkha}</p>}
       <div className="cb-row">
         <button className={`cb-btn ${asked ? '' : 'gold'}`} data-testid="cb-rematch" disabled={app.busy || v.players.length < 2} onClick={() => void app.rematch(!asked)}>

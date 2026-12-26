@@ -5,12 +5,15 @@
  * بالمحرك الحقيقي وتحفظ صورتها العلنية وأيدي اللاعبين الخاصة فقط.
  */
 import {
+  BOT_XP_COMPLETED, BOT_XP_DAILY_CAP, BOT_XP_WINDOW_MS, BOT_XP_WIN, XP_WIN,
   COUNTDOWN_MS, MAX_PLAYERS, MIN_PLAYERS, ROOM_CODE_LETTERS, ROOM_IDLE_PLAYING_MS, ROOM_IDLE_WAITING_MS,
   ROOM_RETENTION_MS, ROOM_SWEEP_EVERY_MS,
 } from './constants.ts';
+import { BOT_NAMES, botLevelOf, isBotUid, levelForXp, makeBotUid } from './bot.ts';
+import type { BotLevel } from './bot.ts';
 import { createMatch } from './engine.ts';
 import { CbError } from './types.ts';
-import type { ActionResult, CardType, CbEvent, CbState, Rng } from './types.ts';
+import type { ActionResult, CardType, CbEvent, CbState, MatchResult, Rng } from './types.ts';
 import type { CbStore, CbTx } from './store.ts';
 import { privateRow, publicView } from './view.ts';
 import type { PublicView } from './view.ts';
@@ -57,7 +60,9 @@ export interface RoomView {
   serverNow: number;
   startAt: number | null;
   countdownMs: number | null;
-  players: { uid: string; name: string; avatar: number; ready: boolean; rematch: boolean }[];
+  players: { uid: string; name: string; avatar: number; ready: boolean; rematch: boolean; bot: BotLevel | null }[];
+  /** غرفة ضد البوت (لاعب واحد + بوت): العميل يستدعي tick كل ثانية ليلعب البوت. */
+  solo: boolean;
   matchId: string | null;
   matchNo: number;
   role: 'player' | 'spectator';
@@ -99,6 +104,7 @@ const matchPath = (id: string) => `cbMatches/${id}`;
 const viewPath = (id: string) => `cbViews/${id}`;
 const privPath = (id: string, uid: string) => `cbPrivate/${id}/${uid}`;
 const xpPath = (id: string, uid: string) => `cbXp/${id}/${uid}`; // سجل الخبرة (دائم، لا يُنظَّف مع المباراة)
+const BOT_AVATAR = 9; // صورة البوت (آخر صور الملف)
 const endPath = (id: string) => `cbMatchEnds/${id}`; // وقت نهاية المباراة (يُكتب مرة واحدة)
 
 export class CbRoomService {
@@ -178,8 +184,9 @@ export class CbRoomService {
     const remaining = old.playerUids.filter((p) => p !== uid);
     const { [uid]: _n, ...names } = old.names;
     const { [uid]: _a, ...avatars } = old.avatars;
-    if (remaining.length === 0) {
-      tx.set(roomPath(old.code), this.closed(old, { playerUids: [], names, avatars }));
+    if (remaining.every(isBotUid)) { // لم يبقَ بشر (يشمل غرفة ضد البوت): تُغلق ويُحذف مؤشر البوت
+      for (const b of remaining) tx.delete(userPath(b));
+      tx.set(roomPath(old.code), this.closed(old, { playerUids: [], names: {}, avatars: {} }));
       this.endMatchRecord(tx, old);
       return;
     }
@@ -207,7 +214,7 @@ export class CbRoomService {
   /** ينشئ المباراة بالمحرك الحقيقي (جلوس عشوائي) ويحفظ السرّي والعلني والخاص. يجب أن تسبقه كل القراءات. */
   private begin(tx: CbTx, room: CbRoom): CbRoom {
     const now = this.d.now();
-    const id = this.d.newId();
+    const id = (room.playerUids.some(isBotUid) ? 'bot-' : '') + this.d.newId(); // بادئة bot- تميّز مباريات البوت في سجل الخبرة
     const { state } = createMatch(room.playerUids, this.rng, now);
     state.seen = Object.fromEntries(room.playerUids.map((u) => [u, now])); // بداية الحضور: الجميع ظاهرون الآن
     tx.set(matchPath(id), { code: room.code, state, createdAt: now });
@@ -244,6 +251,36 @@ export class CbRoomService {
     });
   }
 
+  /**
+   * غرفة ضد البوت: اللاعب + بوت واحد. صعوبة البوت من مجموع خبرة اللاعب في فجّرها (سهل/متوسط/صعب)
+   * وتُحدَّد عند إنشاء الغرفة وتبقى لإعاداتها. البوت جاهز دائماً ويقبل الإعادة، ولا ينضم أحد إلى الغرفة.
+   */
+  async createBotRoom(uid: string, rawName: unknown, opts: { avatar?: unknown } = {}): Promise<{ code: string; level: BotLevel }> {
+    const name = cleanName(rawName);
+    const avatar = cleanAvatar(opts.avatar);
+    await this.housekeeping();
+    return this.tx(async (tx) => {
+      const other = await this.findOther(tx, uid);
+      if (other && !other.expired) throw roomError('in-other-room', 'أنت في غرفة أخرى، غادرها أولاً', { code: other.room.code });
+      const { code, reused } = await this.freeCode(tx);
+      const xp = await tx.get<{ total: number }>(`cbXpTotal/${uid}/0`);
+      const level = levelForXp(xp?.total ?? 0);
+      const bot = makeBotUid(level, this.rng);
+      const now = this.d.now();
+      const room: CbRoom = {
+        code, hostUid: uid, playerUids: [uid, bot], names: { [uid]: name, [bot]: BOT_NAMES[level] },
+        avatars: { [uid]: avatar, [bot]: BOT_AVATAR }, status: 'waiting', ready: [bot], startAt: null, matchId: null, matchNo: 0,
+        matchPlayers: [], rematch: [], createdAt: now, updatedAt: now, closedAt: null,
+      };
+      if (reused && reused.status !== 'closed') this.endMatchRecord(tx, reused);
+      if (other && other.room.code !== code) this.evict(tx, other.room, uid);
+      tx.set(roomPath(code), room);
+      tx.set(userPath(uid), { code });
+      tx.set(userPath(bot), { code }); // قيد قاعدة البيانات: كل عضو في غرفة مفتوحة له مؤشر إليها
+      return { code, level };
+    });
+  }
+
   async joinRoom(uid: string, rawName: unknown, rawCode: unknown, rawAvatar?: unknown): Promise<{ code: string }> {
     const code = cleanCode(rawCode);
     const name = cleanName(rawName);
@@ -253,6 +290,7 @@ export class CbRoomService {
       const room = await this.load(tx, code);
       if (room === EXPIRED) return EXPIRED;
       if (room.playerUids.includes(uid)) return { code }; // عودة عضو إلى غرفته
+      if (room.playerUids.some(isBotUid)) throw roomError('room-full', 'هذه غرفة ضد البوت ولا ينضم إليها أحد');
       const other = await this.findOther(tx, uid);
       if (other && !other.expired) throw roomError('in-other-room', 'أنت في غرفة أخرى، غادرها أولاً', { code: other.room.code });
       if (room.status === 'playing') throw roomError('match-in-progress', 'المباراة جارية في هذه الغرفة');
@@ -326,6 +364,12 @@ export class CbRoomService {
       const { [uid]: _a, ...avatars } = room.avatars;
       const now = this.d.now();
       tx.delete(userPath(uid));
+      if (remaining.every(isBotUid)) { // آخر إنسان غادر (يشمل الغرفة ضد البوت): تُغلق ويُحذف مؤشر البوت
+        for (const b of remaining) tx.delete(userPath(b));
+        tx.set(roomPath(code), this.closed(room, { playerUids: [], names: {}, avatars: {} }));
+        this.endMatchRecord(tx, room);
+        return { closed: true, matchId: null };
+      }
       if (remaining.length === 0) {
         tx.set(roomPath(code), this.closed(room, { playerUids: [], names, avatars }));
         this.endMatchRecord(tx, room);
@@ -368,7 +412,7 @@ export class CbRoomService {
       if (room === EXPIRED) return EXPIRED;
       this.member(room, uid);
       if (room.status !== 'finished') throw roomError('bad-state', 'الإعادة متاحة بعد نهاية المباراة فقط');
-      const set = new Set(room.rematch);
+      const set = new Set([...room.rematch, ...room.playerUids.filter(isBotUid)]); // البوت يقبل الإعادة دائماً
       if (want) set.add(uid); else set.delete(uid);
       const rematch = room.playerUids.filter((p) => set.has(p));
       const now = this.d.now();
@@ -432,7 +476,15 @@ export class CbRoomService {
       if (!r || (r.events.length === 0 && JSON.stringify(r.state) === JSON.stringify(m.state))) {
         return { changed: false, events: [], ended: m.state.phase === 'ended' };
       }
-      const next = r.state;
+      let next = r.state;
+      // مباراة ضد البوت انتهت للتو: خبرة مخفّضة بسقف يومي (تُقرأ المجاميع قبل أي كتابة)
+      if (next.phase === 'ended' && m.state.phase !== 'ended' && next.result?.status === 'won' && next.players.some((p) => isBotUid(p.uid))) {
+        const used: Record<string, number> = {};
+        for (const p of next.players) {
+          if (!isBotUid(p.uid)) used[p.uid] = (await tx.get<{ bot: number }>(`cbXpTotal/${p.uid}/${now - BOT_XP_WINDOW_MS}`))?.bot ?? 0;
+        }
+        next = { ...next, result: botXpResult(next.result, used) };
+      }
       tx.set(matchPath(id), { ...m, state: next });
       // لا نكتب الصورة العلنية وصفوف الأيدي إلا إن تغيّرت فعلاً (النبضات تغيّر آخر ظهور فقط)
       const viewChanged = JSON.stringify(publicView(m.state)) !== JSON.stringify(publicView(next));
@@ -448,7 +500,7 @@ export class CbRoomService {
         // سجل الخبرة: مباراة فاز بها أحد فقط (الملغاة بلا خبرة). المفتاح (مباراة، لاعب) يمنع التكرار.
         if (next.result && next.result.status === 'won') {
           for (const [uid2, o] of Object.entries(next.result.outcomes)) {
-            if (o.result === 'void') continue;
+            if (o.result === 'void' || isBotUid(uid2)) continue;
             tx.set(xpPath(id, uid2), { code, matchNo: room.matchNo, xp: o.xp, result: o.result, withdrew: o.withdrew, at: now });
           }
         }
@@ -488,8 +540,10 @@ export class CbRoomService {
         code, status: room.status, hostUid: room.hostUid, capacity: MAX_PLAYERS, serverNow: now,
         startAt: room.startAt, countdownMs: room.startAt === null ? null : Math.max(0, room.startAt - now),
         players: room.playerUids.map((p) => ({
-          uid: p, name: room.names[p], avatar: room.avatars[p] ?? 0, ready: room.ready.includes(p), rematch: room.rematch.includes(p),
+          uid: p, name: room.names[p], avatar: room.avatars[p] ?? 0, ready: room.ready.includes(p), rematch: room.rematch.includes(p) || (room.status === 'finished' && isBotUid(p)),
+          bot: botLevelOf(p),
         })),
+        solo: room.playerUids.some(isBotUid),
         matchId: id, matchNo: room.matchNo,
         role: spectator ? 'spectator' : 'player',
         match: v ? v.view : null,
@@ -497,4 +551,18 @@ export class CbRoomService {
       } satisfies RoomView;
     });
   }
+}
+
+/**
+ * خبرة المباراة ضد البوت: نصف القيمة (الفوز 10، الإكمال 2، الانسحاب 0)، والبوت بلا خبرة،
+ * وما يضاف للاعب لا يتجاوز ما تبقى من سقفه اليومي (آخر 24 ساعة).
+ */
+export function botXpResult(res: MatchResult, usedToday: Record<string, number>): MatchResult {
+  const outcomes: MatchResult['outcomes'] = {};
+  for (const [uid, o] of Object.entries(res.outcomes)) {
+    if (isBotUid(uid)) { outcomes[uid] = { ...o, xp: 0 }; continue; }
+    const half = o.xp === 0 ? 0 : o.xp >= XP_WIN ? BOT_XP_WIN : BOT_XP_COMPLETED;
+    outcomes[uid] = { ...o, xp: Math.min(half, Math.max(0, BOT_XP_DAILY_CAP - (usedToday[uid] ?? 0))) };
+  }
+  return { ...res, outcomes };
 }

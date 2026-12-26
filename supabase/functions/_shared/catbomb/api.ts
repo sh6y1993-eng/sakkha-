@@ -9,6 +9,7 @@ export interface CbServices { rooms: CbRoomService; play: CbPlayService }
 export function handlers(s: CbServices): Record<string, (uid: string, d: Data) => Promise<unknown>> {
   return {
     createRoom: (u, d) => s.rooms.createRoom(u, d.name, { avatar: d.avatar }),
+    createBotRoom: (u, d) => s.rooms.createBotRoom(u, d.name, { avatar: d.avatar }),
     joinRoom: (u, d) => s.rooms.joinRoom(u, d.name, d.code, d.avatar),
     setReady: (u, d) => s.rooms.setReady(u, d.code, d.ready),
     startMatch: (u, d) => s.rooms.startMatch(u, d.code),

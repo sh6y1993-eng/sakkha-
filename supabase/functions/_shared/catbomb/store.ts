@@ -46,6 +46,7 @@ export class MemoryCbStore implements CbStore {
       const value = await fn({
         get: async <D>(path: string) => {
           if (writes.length) throw new Error(`قراءة بعد كتابة: ${path}`);
+          if (path.startsWith('cbXpTotal/')) return this.xpTotals(path) as D; // مسار افتراضي: مجموع خبرة لاعب
           return structuredClone(this.docs.get(path)) as D | undefined;
         },
         set: (path, data) => { checkJson(data, path); writes.push([path, structuredClone(data)]); },
@@ -103,6 +104,20 @@ export class MemoryCbStore implements CbStore {
       }
       return out;
     });
+  }
+
+  /** cbXpTotal/{uid}/{since}: مجموع خبرة اللاعب كلها، ومجموع خبرة مباريات البوت (معرّفها يبدأ بـ bot-) منذ since. */
+  private xpTotals(path: string): { total: number; bot: number } {
+    const [, uid, since] = path.split('/');
+    let total = 0; let bot = 0;
+    for (const [k, v] of this.docs) {
+      const [root, matchId, u] = k.split('/');
+      if (root !== 'cbXp' || u !== uid) continue;
+      const row = v as { xp: number; at: number };
+      total += row.xp;
+      if (matchId.startsWith('bot-') && row.at >= Number(since)) bot += row.xp;
+    }
+    return { total, bot };
   }
 
   /** قراءة مباشرة لأغراض الاختبار والتشخيص. */
