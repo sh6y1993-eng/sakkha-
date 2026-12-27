@@ -397,6 +397,44 @@ describe('التدريب ضد الذكاء الاصطناعي ومستوى XP', 
     expect(await code(svc.aiMove('host-uid', real.matchId, match(real.matchId).version))).toBe('not-ai');
   });
 
+  it('انتهاء الوقت في دور الخصم الآلي يجعله يلعب حركته، لا يتخطّى دوره', async () => {
+    const { matchId } = await aiTable();
+    let m = match(matchId);
+    if (m.turn !== AI_UID) { await svc.playAction('solo-uid', matchId, { type: 'draw' }, m.version); m = match(matchId); }
+    if (m.status !== 'playing' || m.turn !== AI_UID || m.pending) return;
+    const deckBefore = m.deckCount;
+    clock += 16_000; // اللاعب لم يطلب aiMove وانتظر حتى انتهى وقت الدور
+    await svc.timeoutTurn('solo-uid', matchId, m.version);
+    const events = [...store.docs.entries()]
+      .filter(([k]) => k.startsWith(`matchEvents/${matchId}/`))
+      .map(([, v]) => v as { type: string; by?: string });
+    expect(events.some((e) => e.type === 'timeout' && e.by === AI_UID)).toBe(false);
+    const after = match(matchId);
+    expect(after.version).toBe(m.version + 1);
+    // الخصم الآلي سحب ورقة أو لعب بطاقة خاصة؛ في الحالتين لم يُتخطَّ
+    expect(after.deckCount < deckBefore || events.some((e) => ['joker', 'burn-attempt', 'killer'].includes(e.type))).toBe(true);
+  });
+
+  it('لا يمكن الفوز على الخصم الآلي بترك وقته ينتهي (30 مباراة)', async () => {
+    let aiTimeouts = 0;
+    for (let i = 0; i < 30; i++) {
+      const uid = `cheat-${i}`;
+      const { matchId } = await aiTable(uid);
+      for (let guard = 0; match(matchId).status === 'playing' && guard < 400; guard++) {
+        const m = match(matchId);
+        if (m.endsAt != null && clock + 16_000 >= m.endsAt) { clock = m.endsAt; await svc.endMatch(uid, matchId); break; }
+        const aiTurn = m.pending ? m.pending.defender === AI_UID : m.turn === AI_UID;
+        if (aiTurn) { clock += 16_000; await svc.timeoutTurn(uid, matchId, m.version); }
+        else if (m.pending) await svc.playAction(uid, matchId, { type: 'shield', use: true }, m.version);
+        else await svc.playAction(uid, matchId, { type: 'draw' }, m.version);
+      }
+      aiTimeouts += [...store.docs.entries()]
+        .filter(([k]) => k.startsWith(`matchEvents/${matchId}/`))
+        .filter(([, v]) => (v as { type: string; by?: string }).type === 'timeout' && (v as { by?: string }).by === AI_UID).length;
+    }
+    expect(aiTimeouts).toBe(0);
+  });
+
   it('الخصم الآلي لا يلعب حركة غير صالحة أبداً (30 مباراة كاملة)، واللاعب لا يلعب بدوره', async () => {
     for (let i = 0; i < 30; i++) {
       const uid = `solo-${i}`;

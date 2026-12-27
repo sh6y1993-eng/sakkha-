@@ -361,6 +361,9 @@ export class GameService {
       if (secret.state.status !== 'playing') throw new GameError('finished', 'انتهت المباراة');
       if (secret.endsAt != null && this.d.now() >= secret.endsAt) throw new GameError('time-up', 'انتهى وقت المباراة');
       if (secret.deadline == null || this.d.now() < secret.deadline) throw new GameError('too-early', 'الوقت ما انتهى');
+      // الخصم الآلي لا ينتهي وقته: إن كان الدور له (أو قرار الحماية) يلعب حركته الآن بدل تخطّيه،
+      // وإلا يستطيع اللاعب ألا يطلب aiMove وينتظر 15 ثانية فيتخطى كل أدوار الخصم ويفوز دائماً.
+      if (secret.ai && secret.aiAt != null) return this.runAi(tx, matchId, secret, secret.ai);
       const { state, events } = timeoutTurn(secret.state);
       const room = await tx.get<Room>(`rooms/${secret.code}`);
       const writeStats = await this.prepareStats(tx, state, secret.stake, secret.ai);
@@ -534,18 +537,23 @@ export class GameService {
       if (secret.endsAt != null && this.d.now() >= secret.endsAt) throw new GameError('time-up', 'انتهى وقت المباراة');
       if (secret.aiAt == null) throw new GameError('not-ai-turn', 'ليس دور الخصم الآلي');
       if (this.d.now() < secret.aiAt) throw new GameError('too-early', 'الخصم الآلي يفكّر');
-      const s = secret.state;
-      const action: Action = s.pending
-        ? { type: 'shield', use: chooseShield(s, secret.ai.tier, this.d.randomInt) }
-        : chooseAction(s, AI_UID, secret.ai.tier, this.d.randomInt);
-      const { state, events } = applyAction(s, AI_UID, action);
-      const room = await tx.get<Room>(`rooms/${secret.code}`);
-      const writeStats = await this.prepareStats(tx, state, secret.stake, secret.ai);
-      this.persist(tx, matchId, { ...secret, state, deadline: this.d.now() + TURN_MS }, events);
-      if (state.status === 'finished' && room?.matchId === matchId) tx.set(`rooms/${room.code}`, { ...room, status: 'finished' });
-      writeStats();
-      return { version: state.version };
+      return this.runAi(tx, matchId, secret, secret.ai);
     });
+  }
+
+  /** ينفّذ حركة الخصم الآلي التي يقررها الخادم. يستدعيها aiMove وtimeoutTurn بعد تحقق كل منهما من شروطه. */
+  private async runAi(tx: Tx, matchId: string, secret: Secret, ai: NonNullable<Secret['ai']>) {
+    const s = secret.state;
+    const action: Action = s.pending
+      ? { type: 'shield', use: chooseShield(s, ai.tier, this.d.randomInt) }
+      : chooseAction(s, AI_UID, ai.tier, this.d.randomInt);
+    const { state, events } = applyAction(s, AI_UID, action);
+    const room = await tx.get<Room>(`rooms/${secret.code}`);
+    const writeStats = await this.prepareStats(tx, state, secret.stake, ai);
+    this.persist(tx, matchId, { ...secret, state, deadline: this.d.now() + TURN_MS }, events);
+    if (state.status === 'finished' && room?.matchId === matchId) tx.set(`rooms/${room.code}`, { ...room, status: 'finished' });
+    writeStats();
+    return { version: state.version };
   }
 
   /** إعادة اللعب تبدأ عندما يطلبها الطرفان. */
