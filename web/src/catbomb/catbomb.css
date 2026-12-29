@@ -148,3 +148,52 @@ button.cb-card:hover:not(:disabled) { transform: translateY(-4px); }
 .mode.m5 .cbm-text { display: flex; flex-direction: column; gap: 1cqw; }
 .mode.m5 .cbm-text b { font: 400 11cqw/1.15 'Lalezar', system-ui, sans-serif; color: #d9a441; }
 .mode.m5 .cbm-text small { font: 600 4.4cqw/1.3 'IBM Plex Sans Arabic', sans-serif; color: #b7a9c9; }
+
+/* الرئيسية الجديدة (تصميم الشاشة المعتمدة): كحلي ليلي، شعار برتقالي، زر أخضر، أزرار زرقاء، وشريط تنقل سفلي. كله داخل .cb-root. */
+.cb-root.cb-on-home { background: radial-gradient(120% 70% at 50% 0%, #25396b 0%, #15213f 55%, #0e1630 100%); }
+body.cb-active:has(.cb-on-home) { background: #0e1630; }
+.cb-root main.cb-home { position: relative; overflow: hidden; max-width: 440px; min-height: 100dvh; padding: 14px 16px 96px; gap: 8px; text-align: center; display: flex; flex-direction: column; }
+.cb-root main.cb-home::before { content: ''; position: absolute; inset: -20%; pointer-events: none; opacity: .09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cellipse cx='12' cy='16.5' rx='5.2' ry='4.2'/%3E%3Ccircle cx='5.4' cy='11' r='2.2'/%3E%3Ccircle cx='9.4' cy='6.8' r='2.2'/%3E%3Ccircle cx='14.6' cy='6.8' r='2.2'/%3E%3Ccircle cx='18.6' cy='11' r='2.2'/%3E%3C/svg%3E");
+  background-size: 90px 90px; transform: rotate(-12deg); }
+.cb-root main.cb-home > * { position: relative; }
+.cb-top2 { display: flex; direction: ltr; align-items: center; justify-content: space-between; gap: 10px; }
+.cb-chip { direction: rtl; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 16px 5px 8px; border-radius: 999px; border: 2px solid #4b6196; background: #1c2a52; color: #fff; cursor: pointer; text-align: start; }
+.cb-chip-txt { display: flex; flex-direction: column; gap: 4px; min-width: 96px; line-height: 1.1; }
+.cb-chip-txt b { font-size: 1rem; }
+.cb-bar { display: block; height: 8px; border-radius: 99px; background: #0b1226; overflow: hidden; }
+.cb-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5cd04a, #ffd23f); }
+.cb-xp-pill { direction: rtl; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 14px; border-radius: 999px; background: #1c2a52; border: 2px solid #4b6196; color: #fff; font-weight: 800; }
+.cb-xp-pill small { color: #b9c6ea; font-weight: 600; }
+.cb-root main.cb-home .cb-title { font-size: clamp(3.2rem, 16vw, 4.4rem); color: #ffb02e; margin: 0; line-height: 1.05; -webkit-text-stroke: 3px #3b1d05; paint-order: stroke fill; text-shadow: 0 5px 0 #3b1d05, 0 0 26px #ff8a1f66; }
+.cb-latin { margin: -4px 0 0; letter-spacing: .5em; font-weight: 800; color: #ffd8a0; font-size: .95rem; direction: ltr; text-indent: .5em; }
+.cb-tag { margin: 4px 0 0; color: #fff; font-weight: 600; font-size: 1.08rem; }
+.cb-home-art { width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
+.cb-play { min-height: 58px; border-radius: 18px; border: 3px solid #1c6d27; border-bottom-width: 6px; background: linear-gradient(#6fe05a, #34b236); color: #fff; font: 400 2rem/1 var(--display); cursor: pointer; text-shadow: 0 2px 0 #1c6d27; box-shadow: 0 6px 18px #0007; }
+.cb-play:active { transform: translateY(2px); border-bottom-width: 4px; }
+.cb-play:disabled { opacity: .5; cursor: default; }
+.cb-play-note { margin: 0; color: #b9c6ea; font-size: .88rem; }
+.cb-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.cb-tile { min-height: 80px; min-width: 0; padding: 8px 10px; border-radius: 16px; border: 3px solid #1f4f93; border-bottom-width: 6px; background: linear-gradient(#4f93ea, #2f6fc4); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font-weight: 700; box-shadow: 0 5px 14px #0006; }
+.cb-tile:disabled { opacity: .5; cursor: default; }
+.cb-tile > span, .cb-tile > label { font: 400 1.35rem/1.1 var(--display); }
+.cb-tile > small { font-size: .78rem; font-weight: 600; color: #dbe7ff; }
+.cb-tile.blue { cursor: default; }
+button.cb-tile.blue { cursor: pointer; }
+.cb-codeline { display: flex; gap: 6px; width: 100%; direction: ltr; }
+.cb-codeline input { flex: 1; min-width: 0; min-height: 40px; border-radius: 10px; border: 2px solid #1f4f93; background: #0e1630; color: #fff; text-align: center; letter-spacing: .25em; font-weight: 800; text-transform: uppercase; padding: 0 4px; }
+.cb-codeline input::placeholder { color: #6f86bf; }
+.cb-codeline button { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 0; background: #ffd23f; color: #3b1d05; font-weight: 800; cursor: pointer; }
+.cb-codeline button:disabled { opacity: .45; cursor: default; }
+.cb-rules-btn { min-height: 52px; border-radius: 14px; border: 2px solid #4b6196; background: #1c2a52; color: #fff; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.cb-nav { position: fixed; bottom: 0; inset-inline: 0; max-width: 440px; margin: 0 auto; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #0b1226; border-top: 2px solid #26376a; border-radius: 18px 18px 0 0; }
+.cb-nav > * { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border: 0; border-radius: 12px; background: transparent; color: #9fb0dd; font-size: .74rem; font-weight: 700; cursor: pointer; padding: 4px 2px; }
+.cb-nav > .on { color: #fff; background: #1c2a52; cursor: default; }
+.cb-guide { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 10px; }
+.cb-guide li { display: flex; gap: 12px; align-items: center; text-align: start; font-size: .94rem; }
+.cb-guide .faces { display: flex; gap: 4px; flex: none; flex-wrap: wrap; max-width: 142px; }
+.cb-linkbox { width: 100%; min-height: 44px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--ink); padding: 6px 10px; margin: 6px 0; text-align: left; }
+.cb-set { display: grid; gap: 12px; }
+.cb-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.cb-toggle input { width: 22px; height: 22px; accent-color: var(--brass); }
+@media (prefers-reduced-motion: no-preference) { .cb-play { transition: transform .08s; } }

@@ -55,21 +55,22 @@ try {
 
   await page.getByTestId('mode-catbomb').click();
   await page.getByTestId('cb-home').waitFor({ timeout: 20000 });
-  ok(await page.getByTestId('cb-name').inputValue() === 'فهد', 'اسم صكّها ظهر جاهزاً في فجّرها');
+  ok((await page.getByTestId('cb-profile-name').textContent()) === 'فهد', 'اسم صكّها ظهر جاهزاً في فجّرها');
   ok((await page.locator('h1.cb-title').textContent()) === 'فجّرها', 'العنوان: فجّرها');
   ok(!(await page.locator('.hs-play').count()), 'شاشة صكّها أُزيلت');
   const cbBg = await bg();
   ok(cbBg !== sakkhaBg, `خلفية فجّرها (${cbBg}) غير خلفية صكّها (${sakkhaBg})`);
   const h1 = await page.locator('h1.cb-title').evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.fontFamily.includes('Lalezar'), s.fontSize]; });
-  ok(h1[0] === 'rgb(217, 164, 65)' && h1[1] === true, `عنوان فجّرها بألوانه وخطه الخاصين ${JSON.stringify(h1)}`);
-  const inp = await page.getByTestId('cb-name').evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor]; });
-  ok(inp[0] === 'rgb(22, 16, 31)', `حقل الاسم بتصميم فجّرها ${JSON.stringify(inp)}`);
+  ok(h1[0] === 'rgb(255, 176, 46)' && h1[1] === true, `عنوان فجّرها بألوانه وخطه الخاصين ${JSON.stringify(h1)}`);
+  const play = await page.getByTestId('cb-solo').evaluate((e) => getComputedStyle(e).backgroundImage);
+  ok(play.includes('linear-gradient'), 'زر «العب الآن!» بتصميم فجّرها الأخضر');
   await page.screenshot({ path: `${shots}/3-catbomb-home.png` });
 
   await page.reload();
   await page.getByTestId('cb-home').waitFor({ timeout: 20000 });
   ok(true, 'إعادة التحميل تبقيك في فجّرها');
 
+  await page.getByTestId('cb-nav-settings').click();
   await page.getByTestId('cb-exit').click();
   await page.locator('.hs-play').waitFor({ timeout: 20000 });
   ok(!(await page.locator('.cb-root').count()) && (await bg()) === sakkhaBg, 'الرجوع إلى صكّها يعيد شكلها كما كان');
