@@ -28,19 +28,27 @@ export async function openPlayer(browser: Browser, url: string, name: string, op
     } catch { /* صفحة أُغلقت */ }
   });
   await page.goto(url);
-  await page.getByTestId('cb-name').waitFor();
+  await page.getByTestId('cb-home').waitFor();
   p.uid = (await page.evaluate(() => sessionStorage.getItem('cb.uid')))!;
   return p;
 }
 
+/** الاسم صار في بطاقة اللاعب (الشريط العلوي)، لا حقلاً على الرئيسية. */
+export async function setName(page: Page, name: string): Promise<void> {
+  await page.getByTestId('cb-profile-open').click();
+  await page.getByTestId('cb-name').fill(name);
+  await page.getByTestId('cb-profile-save').click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+}
+
 export async function createRoom(p: Player): Promise<string> {
-  await p.page.getByTestId('cb-name').fill(p.name);
+  await setName(p.page, p.name);
   await p.page.getByTestId('cb-create').click();
   const code = (await p.page.getByTestId('cb-room-code').textContent())!.trim();
   return code;
 }
 export async function joinRoom(p: Player, code: string, typed = true): Promise<void> {
-  await p.page.getByTestId('cb-name').fill(p.name);
+  await setName(p.page, p.name);
   if (typed) await p.page.getByTestId('cb-join-code').fill(code);
   await p.page.getByTestId('cb-join').click();
   await p.page.getByTestId('cb-room-code').waitFor();

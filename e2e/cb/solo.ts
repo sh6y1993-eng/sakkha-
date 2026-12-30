@@ -8,7 +8,7 @@ import { isBotUid } from '../../supabase/functions/_shared/catbomb/bot';
 import type { CbRoom } from '../../supabase/functions/_shared/catbomb/rooms';
 import { MemoryCbStore } from '../../supabase/functions/_shared/catbomb/store';
 import type { CbState } from '../../supabase/functions/_shared/catbomb/types';
-import { launch, mulberry, openPlayer, runBots, sleep, type Player } from './lib';
+import { launch, mulberry, openPlayer, runBots, sleep, type Player, setName } from './lib';
 import { startCbServer } from './server';
 
 const shots = 'e2e/cb/screenshots/solo';
@@ -23,7 +23,7 @@ async function soloGame(name: string, seedXp: number, seed: number, expectLevel:
   const p = await openPlayer(browser, server.url, name);
   all.push(p);
   if (seedXp) await store.run(async (tx) => { tx.set(`cbXp/old-${name}/${p.uid}`, { code: 'OLD', matchNo: 1, xp: seedXp, result: 'win', withdrew: false, at: Date.now() - 3 * 86_400_000 }); });
-  await p.page.getByTestId('cb-name').fill(name);
+  await setName(p.page, name);
   await p.page.getByTestId('cb-solo').click();
   await p.page.getByTestId('cb-wait').waitFor();
   const info = (await p.page.getByTestId('cb-solo-info').textContent())!;

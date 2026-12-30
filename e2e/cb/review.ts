@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { createRoom, joinRoom, launch, makeBot, mulberry, openPlayer, sleep, type Player } from './lib';
+import { createRoom, joinRoom, launch, makeBot, mulberry, openPlayer, sleep, type Player, setName } from './lib';
 import { startCbServer } from './server';
 
 const shots = new URL('./screenshots/review', import.meta.url).pathname;
@@ -96,12 +96,12 @@ try {
   for (const p of all) await shot(p, '01-home');
   // قواعد وأخطاء الإدخال
   for (const p of [host, nora]) {
-    await p.page.getByText('قواعد اللعبة').click(); await sleep(200); await shot(p, '02-rules'); await p.page.getByText('فهمت').click();
+    await p.page.getByTestId('cb-rules').click(); await sleep(200); await shot(p, '02-rules'); await p.page.getByText('فهمت').click();
   }
-  await nora.page.getByTestId('cb-create').click();
+  await nora.page.getByTestId('cb-profile-open').click(); await nora.page.getByTestId('cb-name').fill(''); await nora.page.getByTestId('cb-profile-save').click();
   assert.ok(await nora.page.getByRole('alert').filter({ hasText: 'اكتب اسمك' }).count(), 'إنشاء بلا اسم يجب أن يُظهر رسالة');
-  await shot(nora, '03-error-no-name');
-  await nora.page.getByTestId('cb-name').fill('نورة'); await nora.page.getByTestId('cb-join-code').fill('ZZZZZ'); await nora.page.getByTestId('cb-join').click();
+  await shot(nora, '03-error-no-name'); await nora.page.keyboard.press('Escape');
+  await setName(nora.page, 'نورة'); await nora.page.getByTestId('cb-join-code').fill('ZZZZZ'); await nora.page.getByTestId('cb-join').click();
   await nora.page.getByTestId('cb-error').waitFor(); await shot(nora, '04-error-bad-code');
 
   const code = await createRoom(host);

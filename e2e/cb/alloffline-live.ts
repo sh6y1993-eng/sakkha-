@@ -10,7 +10,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { launch, sleep } from './lib';
+import { launch, sleep, setName } from './lib';
 
 const root = new URL('../../web/dist', import.meta.url).pathname;
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff' };
@@ -34,7 +34,7 @@ const mk = async (name: string) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}/catbomb.html`);
-  await page.getByTestId('cb-name').waitFor({ timeout: 30000 });
+  await page.getByTestId('cb-home').waitFor({ timeout: 30000 });
   return { name, context, page, errors };
 };
 const uidOf = (p: { page: import('playwright-core').Page }) => p.page.evaluate(() => {
@@ -49,11 +49,11 @@ try {
   const a = await mk('اختبار-أ');
   const b = await mk('اختبار-ب');
   log(`معرّف أ: ${await uidOf(a)}  معرّف ب: ${await uidOf(b)}`);
-  await a.page.getByTestId('cb-name').fill(a.name);
+  await setName(a.page, a.name);
   await a.page.getByTestId('cb-create').click();
   const code = ((await a.page.getByTestId('cb-room-code').textContent({ timeout: 30000 })) ?? '').trim();
   log(`الغرفة: ${code}`);
-  await b.page.getByTestId('cb-name').fill(b.name);
+  await setName(b.page, b.name);
   await b.page.getByTestId('cb-join-code').fill(code);
   await b.page.getByTestId('cb-join').click();
   await b.page.getByTestId('cb-room-code').waitFor({ timeout: 30000 });

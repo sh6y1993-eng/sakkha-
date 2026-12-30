@@ -8,7 +8,7 @@ import { checkInvariants } from '../../supabase/functions/_shared/catbomb/engine
 import type { CbRoom } from '../../supabase/functions/_shared/catbomb/rooms';
 import { MemoryCbStore } from '../../supabase/functions/_shared/catbomb/store';
 import type { CbState } from '../../supabase/functions/_shared/catbomb/types';
-import { createRoom, joinRoom, launch, makeBot, mulberry, openPlayer, readyAll, runBots, sleep, type Player } from './lib';
+import { createRoom, joinRoom, launch, makeBot, mulberry, openPlayer, readyAll, runBots, sleep, type Player, setName } from './lib';
 import { startCbServer } from './server';
 
 const shots = 'e2e/cb/screenshots';
@@ -36,15 +36,18 @@ try {
   // ───────────── 1) الرئيسية والأخطاء ─────────────
   const solo = await open('سالم', { viewport: { width: 1280, height: 860 } });
   await solo.page.screenshot({ path: `${shots}/01-home.png` });
+  await solo.page.getByTestId('cb-profile-open').click();
   await solo.page.getByTestId('cb-name').fill('');
-  await solo.page.getByTestId('cb-create').click();
+  await solo.page.getByTestId('cb-profile-save').click();
   await solo.page.getByText('اكتب اسمك أولاً.').waitFor();
+  await solo.page.keyboard.press('Escape');
+  await solo.page.getByRole('dialog').waitFor({ state: 'detached' });
   await solo.page.getByRole('button', { name: 'قواعد اللعبة' }).click();
   await solo.page.getByRole('dialog').getByText('كرت تفكيك واحد').waitFor();
   await solo.page.screenshot({ path: `${shots}/02-rules.png` });
   await solo.page.keyboard.press('Escape');
   await solo.page.getByRole('dialog').waitFor({ state: 'detached' });
-  await solo.page.getByTestId('cb-name').fill('سالم');
+  await setName(solo.page, 'سالم');
   await solo.page.getByTestId('cb-join-code').fill('abc');
   await solo.page.getByTestId('cb-join').click();
   await solo.page.getByText('رمز الغرفة حرف وأربعة أرقام').waitFor();
@@ -57,7 +60,7 @@ try {
   const six = await lobby(['أ1', 'أ2', 'أ3', 'أ4', 'أ5', 'أ6']);
   await Promise.all(six.players.map((p) => p.page.getByTestId('seat-أ6').waitFor()));
   const seventh = await open('أ7');
-  await seventh.page.getByTestId('cb-name').fill('أ7');
+  await setName(seventh.page, 'أ7');
   await seventh.page.getByTestId('cb-join-code').fill(six.code);
   await seventh.page.getByTestId('cb-join').click();
   await seventh.page.getByText('الغرفة ممتلئة').waitFor();

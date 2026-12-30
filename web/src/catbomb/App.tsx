@@ -18,8 +18,9 @@ export function CatBombApp({ onExit }: { onExit?: () => void } = {}) {
   else if (v.match?.phase === 'ended' && v.match.result) screen = <End app={app} />;
   else if (v.match) screen = <Match app={app} />;
   else screen = <main className="cb-center-msg"><p role="status">جاري تحميل الطاولة…</p></main>;
+  const atHome = app.ready && !!app.uid && !app.code;
   return (
-    <div className="cb-root">
+    <div className={`cb-root${atHome ? ' cb-on-home' : ''}`}>
       {app.offline && <p className="cb-banner" role="alert" data-testid="cb-offline">انقطع الاتصال بالخادم. نحاول إرجاعك للطاولة…</p>}
       {screen}
       {app.error && app.uid && <p className="cb-toast" role="alert" data-testid="cb-error" onClick={app.dismissError}>{app.error}</p>}
