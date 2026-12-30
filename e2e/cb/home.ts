@@ -25,6 +25,10 @@ try {
   await a.page.screenshot({ path: `${shots}/1-home.png` });
   // لاعب جديد: اسم ضيف تلقائي
   assert.match((await a.page.getByTestId('cb-profile-name').textContent())!, /^ضيف \d{3}$/);
+  const imgs = await a.page.locator('.cb-home img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0));
+  assert.ok(imgs.length >= 10 && imgs.every(Boolean), `صور الرئيسية كلها تحمّلت (${imgs.length})`);
+  const noOverflow = await a.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  assert.ok(noOverflow, 'لا تمرير أفقي في الرئيسية');
   ok('لاعب جديد يحصل على اسم ضيف تلقائي');
 
   // البطاقة الشخصية: تغيير الاسم والصورة يُحفظ ويبقى بعد إعادة التحميل

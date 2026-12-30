@@ -56,14 +56,14 @@ try {
   await page.getByTestId('mode-catbomb').click();
   await page.getByTestId('cb-home').waitFor({ timeout: 20000 });
   ok((await page.getByTestId('cb-profile-name').textContent()) === 'فهد', 'اسم صكّها ظهر جاهزاً في فجّرها');
-  ok((await page.locator('h1.cb-title').textContent()) === 'فجّرها', 'العنوان: فجّرها');
+  ok((await page.locator('h1.cb-title img').getAttribute('alt')) === 'فجّرها', 'العنوان: شعار فجّرها (alt: فجّرها)');
   ok(!(await page.locator('.hs-play').count()), 'شاشة صكّها أُزيلت');
   const cbBg = await bg();
   ok(cbBg !== sakkhaBg, `خلفية فجّرها (${cbBg}) غير خلفية صكّها (${sakkhaBg})`);
-  const h1 = await page.locator('h1.cb-title').evaluate((e) => { const s = getComputedStyle(e); return [s.color, s.fontFamily.includes('Lalezar'), s.fontSize]; });
-  ok(h1[0] === 'rgb(255, 176, 46)' && h1[1] === true, `عنوان فجّرها بألوانه وخطه الخاصين ${JSON.stringify(h1)}`);
-  const play = await page.getByTestId('cb-solo').evaluate((e) => getComputedStyle(e).backgroundImage);
-  ok(play.includes('linear-gradient'), 'زر «العب الآن!» بتصميم فجّرها الأخضر');
+  const imgs = await page.locator('.cb-home img').evaluateAll((l) => l.map((i) => [(i as HTMLImageElement).complete, (i as HTMLImageElement).naturalWidth]));
+  ok(imgs.length >= 10 && imgs.every((x) => x[0] && (x[1] as number) > 0), `كل صور الرئيسية (${imgs.length}) تحمّلت`);
+  const homeBg = await page.locator('.cb-root').evaluate((e) => getComputedStyle(e).backgroundImage);
+  ok(homeBg.includes('bg'), 'خلفية الرئيسية هي صورة التصميم');
   await page.screenshot({ path: `${shots}/3-catbomb-home.png` });
 
   await page.reload();

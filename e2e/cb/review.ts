@@ -96,7 +96,7 @@ try {
   for (const p of all) await shot(p, '01-home');
   // قواعد وأخطاء الإدخال
   for (const p of [host, nora]) {
-    await p.page.getByText('قواعد اللعبة').click(); await sleep(200); await shot(p, '02-rules'); await p.page.getByText('فهمت').click();
+    await p.page.getByTestId('cb-rules').click(); await sleep(200); await shot(p, '02-rules'); await p.page.getByText('فهمت').click();
   }
   await nora.page.getByTestId('cb-profile-open').click(); await nora.page.getByTestId('cb-name').fill(''); await nora.page.getByTestId('cb-profile-save').click();
   assert.ok(await nora.page.getByRole('alert').filter({ hasText: 'اكتب اسمك' }).count(), 'إنشاء بلا اسم يجب أن يُظهر رسالة');

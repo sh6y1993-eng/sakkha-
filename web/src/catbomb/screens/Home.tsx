@@ -6,7 +6,22 @@ import {
 } from '../../../../supabase/functions/_shared/catbomb/constants';
 import { Avatar, Dialog, avatarColor } from '../components/Common';
 import { CardFace } from '../components/CardFace';
-import { HomeArt, PawIcon } from '../components/HomeArt';
+import { PawIcon } from '../components/HomeArt';
+import avatar from '../assets/home/avatar.webp';
+import bomb from '../assets/home/bomb.webp';
+import cat from '../assets/home/cat.webp';
+import coin from '../assets/home/coin.webp';
+import crate from '../assets/home/crate.webp';
+import create from '../assets/home/create.webp';
+import join from '../assets/home/join.webp';
+import logo from '../assets/home/logo.webp';
+import navCards from '../assets/home/nav-cards.webp';
+import navFriends from '../assets/home/nav-friends.webp';
+import navSettings from '../assets/home/nav-settings.webp';
+import play from '../assets/home/play.webp';
+import rules from '../assets/home/rules.webp';
+const img = { avatar, bomb, cat, coin, crate, create, join, logo, navCards, navFriends, navSettings, play, rules };
+const LEVEL_NO = { easy: 1, medium: 2, hard: 3 } as const;
 import { updateSettings, useSettings } from '../../settings';
 import type { CardType } from '../../../../supabase/functions/_shared/catbomb/types';
 import { loadProfile, saveProfile } from '../useCatBomb';
@@ -59,10 +74,6 @@ const GUIDE: { cards: CardType[]; text: string }[] = [
   { cards: ['bomb'], text: 'سحبتها وما عندك تفكيك؟ تخرج من اللعب.' },
 ];
 
-function NavIcon({ d }: { d: string }) {
-  return <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
-}
-
 export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
   const [profile, setProfile] = useState(() => {
     const p = loadProfile();
@@ -98,51 +109,59 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
     <main className="cb-home" data-testid="cb-home">
       <header className="cb-top2">
         <button className="cb-chip" data-testid="cb-profile-open" onClick={() => open('profile')} aria-label={`${profile.name}، تعديل الاسم والصورة`}>
-          <Avatar index={profile.avatar} name={profile.name} size={40} />
+          <img className="cb-chip-av" src={img.avatar} alt="" width="44" height="44" />
           <span className="cb-chip-txt">
             <b data-testid="cb-profile-name">{profile.name}</b>
-            <span className="cb-bar" role="img" aria-label={`مستواك ${LEVEL_AR[lv.key]}، خبرتك ${xp}`}><i style={{ width: `${Math.max(6, lv.pct)}%` }} /></span>
+            <span className="cb-lvl" role="img" aria-label={`مستواك ${LEVEL_AR[lv.key]}، خبرتك ${xp}`}>
+              <em>{LEVEL_NO[lv.key]}</em>
+              <span className="cb-bar"><i style={{ width: `${Math.max(6, lv.pct)}%` }} /></span>
+            </span>
           </span>
         </button>
         <div className="cb-xp-pill" data-testid="cb-xp" title="خبرتك في فجّرها">
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#a8721a" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+          <img src={img.coin} alt="" width="30" height="30" />
           <span>{app.xp ? xp : '…'}</span>
           <small>خبرة</small>
         </div>
       </header>
 
-      <h1 className="cb-title">فجّرها</h1>
-      <p className="cb-latin" aria-hidden="true">FAJJIRHA</p>
-      <p className="cb-tag">احذر الانفجار… وانتبه للقط!</p>
+      <h1 className="cb-title"><img src={img.logo} alt="فجّرها" width="240" height="149" /></h1>
+      <p className="cb-tag">احذر الانفجار.. وكن القط!</p>
 
-      <HomeArt />
+      <div className="cb-hero" aria-hidden="true">
+        <img className="h-crate" src={img.crate} alt="" />
+        <img className="h-bomb" src={img.bomb} alt="" />
+        <img className="h-cat" src={img.cat} alt="" />
+      </div>
 
       {err && !panel && <p className="cb-err" role="alert">{err}</p>}
 
-      <button className="cb-play" data-testid="cb-solo" disabled={app.busy} onClick={() => void app.createBot(profile.name, profile.avatar)}>العب الآن!</button>
+      <button className="cb-art cb-play" data-testid="cb-solo" disabled={app.busy} onClick={() => void app.createBot(profile.name, profile.avatar)}>
+        <img src={img.play} alt="العب الآن!" />
+      </button>
       <p className="cb-play-note" data-testid="cb-solo-note">ضد البوت بحسب خبرتك · مستواك: {LEVEL_AR[lv.key]}</p>
 
       <div className="cb-two">
-        <form className="cb-tile blue" onSubmit={join}>
-          <label htmlFor="cb-code">انضمام برمز</label>
-          <div className="cb-codeline">
-            <input id="cb-code" data-testid="cb-join-code" value={code} maxLength={5} placeholder="K4821" dir="ltr" autoComplete="off" onChange={(e) => setCode(e.target.value.toUpperCase())} />
-            <button type="submit" data-testid="cb-join" disabled={app.busy || !code.trim()} aria-label="انضم إلى الغرفة">ادخل</button>
-          </div>
+        <form className="cb-join-art" onSubmit={join}>
+          <img src={img.join} alt="" />
+          <label htmlFor="cb-code" className="cb-sr">رمز الغرفة</label>
+          <input id="cb-code" data-testid="cb-join-code" value={code} maxLength={5} placeholder="K4821" dir="ltr" autoComplete="off" onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          <button type="submit" data-testid="cb-join" disabled={app.busy || !code.trim()} aria-label="انضم إلى الغرفة"><span className="cb-sr">انضم</span></button>
         </form>
-        <button className="cb-tile blue" data-testid="cb-create" disabled={app.busy} onClick={() => void app.create(profile.name, profile.avatar)}>
-          <span>إنشاء غرفة</span>
-          <small>وأرسل الرمز لأصحابك</small>
+        <button className="cb-art cb-create" data-testid="cb-create" disabled={app.busy} onClick={() => void app.create(profile.name, profile.avatar)}>
+          <img src={img.create} alt="إنشاء غرفة" />
         </button>
       </div>
 
-      <button className="cb-rules-btn" data-testid="cb-rules" onClick={() => open('rules')}>قواعد اللعبة</button>
+      <button className="cb-art cb-rules-btn" data-testid="cb-rules" onClick={() => open('rules')}>
+        <img src={img.rules} alt="قواعد اللعبة" />
+      </button>
 
       <nav className="cb-nav" aria-label="التنقل">
-        <button data-testid="cb-nav-settings" onClick={() => open('settings')}><NavIcon d="M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" /><span>الإعدادات</span></button>
-        <button data-testid="cb-nav-invite" onClick={() => { setCopied(false); open('invite'); }}><NavIcon d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8" /><span>ادعُ أصحابك</span></button>
+        <button className="cb-art" data-testid="cb-nav-settings" onClick={() => open('settings')}><img src={img.navSettings} alt="الإعدادات" /></button>
+        <button className="cb-art" data-testid="cb-nav-invite" onClick={() => { setCopied(false); open('invite'); }}><img src={img.navFriends} alt="ادعُ أصحابك" /></button>
         <span className="on" aria-current="page"><PawIcon /><span>الرئيسية</span></span>
-        <button data-testid="cb-nav-cards" onClick={() => open('cards')}><NavIcon d="M4 6a2 2 0 012-2h9a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2zM20 8v10a2 2 0 01-2 2" /><span>البطاقات</span></button>
+        <button className="cb-art" data-testid="cb-nav-cards" onClick={() => open('cards')}><img src={img.navCards} alt="البطاقات" /></button>
       </nav>
 
       {panel === 'rules' && <Rules onClose={() => setPanel(null)} />}
