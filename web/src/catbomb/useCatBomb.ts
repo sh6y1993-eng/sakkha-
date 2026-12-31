@@ -7,6 +7,7 @@ import { transport } from '@cbtransport';
 import { HEARTBEAT_MS } from '../../../supabase/functions/_shared/catbomb/constants';
 import type { RoomView } from '../../../supabase/functions/_shared/catbomb/rooms';
 import { feedFrom, nextDue, skew } from './logic';
+import type { ShopSlot, WalletView } from './shop';
 import { soundFor } from './sounds';
 import { play } from '../sound';
 import { getSettings } from '../settings';
@@ -47,6 +48,12 @@ export interface CbApp {
   offline: boolean;
   feed: string[];
   xp: { cb: number; sakkha: number } | null;
+  /** محفظة العملات والمتجر (من الخادم وحده). */
+  wallet: WalletView | null;
+  refreshWallet(): Promise<void>;
+  claimDaily(): Promise<boolean>;
+  buyItem(item: string): Promise<boolean>;
+  equipItem(slot: ShopSlot, item: string | null): Promise<boolean>;
   create(name: string, avatar: number): Promise<void>;
   /** غرفة ضد البوت: صعوبته من خبرتك (يحددها الخادم). */
   createBot(name: string, avatar: number): Promise<void>;
@@ -71,6 +78,7 @@ export function useCatBomb(): CbApp {
   const [offline, setOffline] = useState(false);
   const [feed, setFeed] = useState<string[]>([]);
   const [xp, setXp] = useState<{ cb: number; sakkha: number } | null>(null);
+  const [wallet, setWallet] = useState<WalletView | null>(null);
   const codeRef = useRef<string | null>(null);
   const prevMatch = useRef<PublicView | null>(null);
   const viewRef = useRef<RoomView | null>(null);
@@ -94,6 +102,7 @@ export function useCatBomb(): CbApp {
         const cur = await call<{ code: string | null }>('currentRoom');
         if (live && cur.code) setCode(cur.code);
         refreshXp();
+        void call<WalletView>('wallet').then((w) => { if (live) setWallet(w); }, () => {});
       } catch (e) { if (live) setError(messageOf(e)); }
       finally { if (live) setReady(true); }
     })();
@@ -191,7 +200,11 @@ export function useCatBomb(): CbApp {
   }, []);
 
   return {
-    ready, uid, view, code, offset, busy, error, offline, feed, xp,
+    ready, uid, view, code, offset, busy, error, offline, feed, xp, wallet,
+    async refreshWallet() { await call<WalletView>('wallet').then(setWallet, () => {}); },
+    async claimDaily() { const r = await guarded(() => call<WalletView>('claimDaily')); if (r) setWallet(r); return !!r; },
+    async buyItem(item) { const r = await guarded(() => call<WalletView>('buyItem', { item })); if (r) setWallet(r); return !!r; },
+    async equipItem(slot, item) { const r = await guarded(() => call<WalletView>('equipItem', { slot, item })); if (r) setWallet(r); return !!r; },
     async create(name, avatar) {
       const r = await guarded(() => call<{ code: string }>('createRoom', { name, avatar }));
       if (r) enter(r.code);

@@ -1,3 +1,4 @@
+import { titleText } from '../shop';
 import { Avatar } from '../components/Common';
 import type { CbApp } from '../useCatBomb';
 
@@ -8,6 +9,7 @@ export function End({ app }: { app: CbApp }) {
   const uid = app.uid!;
   const name = (u: string) => v.players.find((p) => p.uid === u)?.name ?? 'لاعب';
   const avatar = (u: string) => v.players.find((p) => p.uid === u)?.avatar ?? 0;
+  const cos = (u: string) => v.players.find((p) => p.uid === u)?.cos;
   const mine = res.outcomes[uid];
   const void_ = res.status === 'void';
   const asked = v.players.find((p) => p.uid === uid)?.rematch ?? false;
@@ -29,8 +31,8 @@ export function End({ app }: { app: CbApp }) {
           const o = res.outcomes[p.uid];
           return (
             <li key={p.uid} className={p.uid === res.winner ? 'win' : ''} data-testid={`res-${name(p.uid)}`}>
-              <Avatar index={avatar(p.uid)} name={name(p.uid)} size={36} />
-              <b>{name(p.uid)}{p.uid === uid ? ' (أنت)' : ''}</b>
+              <Avatar index={avatar(p.uid)} name={name(p.uid)} size={36} pic={cos(p.uid)?.pic} frame={cos(p.uid)?.frame} />
+              <b>{name(p.uid)}{p.uid === uid ? ' (أنت)' : ''}{cos(p.uid)?.title && <small className="cb-ttl">{titleText(cos(p.uid)!.title)}</small>}</b>
               <span className="cb-meta">
                 {void_ ? 'ملغاة' : p.uid === res.winner ? 'الفائز' : o.withdrew ? 'انسحب' : p.status === 'bomb' ? 'انفجرت عنده' : 'أكمل'}
               </span>

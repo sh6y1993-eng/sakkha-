@@ -1,3 +1,4 @@
+import { titleText } from '../shop';
 import { useState } from 'react';
 import { LEVEL_AR, MAX_PLAYERS, MIN_PLAYERS } from '../../../../supabase/functions/_shared/catbomb/constants';
 import { Avatar } from '../components/Common';
@@ -28,8 +29,8 @@ export function Waiting({ app }: { app: CbApp }) {
       <ul className="cb-seats" aria-label="اللاعبون">
         {v.players.map((p) => (
           <li key={p.uid} data-testid={`seat-${p.name}`}>
-            <Avatar index={p.avatar} name={p.name} />
-            <span className="who">{p.name}{p.uid === app.uid ? ' (أنت)' : ''}{p.bot ? ` · ${LEVEL_AR[p.bot]}` : p.uid === v.hostUid ? ' · المضيف' : ''}</span>
+            <Avatar index={p.avatar} name={p.name} pic={p.cos?.pic} frame={p.cos?.frame} />
+            <span className="who">{p.name}{p.uid === app.uid ? ' (أنت)' : ''}{p.cos?.title && <small className="cb-ttl">{titleText(p.cos.title)}</small>}{p.bot ? ` · ${LEVEL_AR[p.bot]}` : p.uid === v.hostUid ? ' · المضيف' : ''}</span>
             <span className={`state ${p.ready ? 'ok' : ''}`}>{p.ready ? 'جاهز' : 'ينتظر'}</span>
           </li>
         ))}

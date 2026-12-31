@@ -24,7 +24,8 @@
     "guard:seats:full": "tsx supabase/tests/catbomb/balance/guard.ts --games 200000",
     "test:cb:integration": "tsx e2e/cb/integration.ts",
     "test:cb:solo": "tsx e2e/cb/solo.ts",
-    "test:cb:home": "tsx e2e/cb/home.ts"
+    "test:cb:home": "tsx e2e/cb/home.ts",
+    "test:cb:store": "tsx e2e/cb/store.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",

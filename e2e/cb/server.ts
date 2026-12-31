@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import { dispatch } from '../../supabase/functions/_shared/catbomb/api';
 import { CbPlayService } from '../../supabase/functions/_shared/catbomb/play';
 import { CbRoomService } from '../../supabase/functions/_shared/catbomb/rooms';
+import { CbWalletService } from '../../supabase/functions/_shared/catbomb/wallet';
 import { MemoryCbStore } from '../../supabase/functions/_shared/catbomb/store';
 import type { CbStore } from '../../supabase/functions/_shared/catbomb/store';
 
@@ -15,7 +16,7 @@ export async function startCbServer(port: number, store: CbStore = new MemoryCbS
   const rooms = new CbRoomService({
     store, now: () => Date.now(), newId: () => randomBytes(12).toString('hex'), randomInt: (n) => randomInt(n),
   });
-  const services = { rooms, play: new CbPlayService(rooms) };
+  const services = { rooms, play: new CbPlayService(rooms), wallet: new CbWalletService({ store, now: () => Date.now() }) };
   const log: { name: string; uid: string; status: number; body: unknown }[] = [];
   const vite = await createServer({
     configFile: false, root: here('../../web'), envDir: here('.'), logLevel: 'error',

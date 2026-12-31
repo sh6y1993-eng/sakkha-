@@ -12,6 +12,7 @@ import {
 import { BOT_NAMES, botLevelOf, isBotUid, levelForXp, makeBotUid } from './bot.ts';
 import type { BotLevel } from './bot.ts';
 import { createMatch } from './engine.ts';
+import { coinRefs, coinsFor } from './wallet.ts';
 import { CbError } from './types.ts';
 import type { ActionResult, CardType, CbEvent, CbState, MatchResult, Rng } from './types.ts';
 import type { CbStore, CbTx } from './store.ts';
@@ -60,7 +61,7 @@ export interface RoomView {
   serverNow: number;
   startAt: number | null;
   countdownMs: number | null;
-  players: { uid: string; name: string; avatar: number; ready: boolean; rematch: boolean; bot: BotLevel | null }[];
+  players: { uid: string; name: string; avatar: number; ready: boolean; rematch: boolean; bot: BotLevel | null; cos?: { pic: string | null; frame: string | null; title: string | null } }[];
   /** غرفة ضد البوت (لاعب واحد + بوت): العميل يستدعي tick كل ثانية ليلعب البوت. */
   solo: boolean;
   matchId: string | null;
@@ -502,6 +503,9 @@ export class CbRoomService {
           for (const [uid2, o] of Object.entries(next.result.outcomes)) {
             if (o.result === 'void' || isBotUid(uid2)) continue;
             tx.set(xpPath(id, uid2), { code, matchNo: room.matchNo, xp: o.xp, result: o.result, withdrew: o.withdrew, at: now });
+            // العملات (31 ديسمبر): بنفس شروط الأهلية، وبالأرقام الكاملة حتى ضد البوت (سقف الخبرة اليومي لا يمسّها)
+            const coins = coinsFor(o, next.result.xpEligible);
+            if (coins > 0) tx.set(`cbCoin/${uid2}/${coinRefs.match(id)}`, { amount: coins, at: now });
           }
         }
       } else if (viewChanged) {
@@ -536,12 +540,19 @@ export class CbRoomService {
       const spectator = room.status === 'playing' && !!mine && mine.status !== 'alive';
       const priv = id && v && room.status === 'playing' && mine && !spectator ? await tx.get<{ hand: CardType[]; peek: CardType[] | null }>(privPath(id, uid)) : undefined;
       const now = this.d.now();
+      // مظاهر اللاعبين الشكلية (صورة/إطار/لقب) يراها كل أعضاء الغرفة؛ البوت بلا مظاهر
+      const cos: Record<string, { pic: string | null; frame: string | null; title: string | null }> = {};
+      for (const p of room.playerUids) {
+        if (isBotUid(p)) continue;
+        const c = await tx.get<{ pic: string | null; frame: string | null; title: string | null }>(`cbCos/${p}`);
+        if (c) cos[p] = c;
+      }
       return {
         code, status: room.status, hostUid: room.hostUid, capacity: MAX_PLAYERS, serverNow: now,
         startAt: room.startAt, countdownMs: room.startAt === null ? null : Math.max(0, room.startAt - now),
         players: room.playerUids.map((p) => ({
           uid: p, name: room.names[p], avatar: room.avatars[p] ?? 0, ready: room.ready.includes(p), rematch: room.rematch.includes(p) || (room.status === 'finished' && isBotUid(p)),
-          bot: botLevelOf(p),
+          bot: botLevelOf(p), ...(cos[p] ? { cos: cos[p] } : {}),
         })),
         solo: room.playerUids.some(isBotUid),
         matchId: id, matchNo: room.matchNo,

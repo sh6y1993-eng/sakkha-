@@ -19,6 +19,7 @@ import { retentionScenario } from '../catbomb/retentionScenario.ts';
 import { seeded } from '../catbomb/helpers.ts';
 import { literal, psqlDb, session } from '../psqlDb.ts';
 import { pgCbStore } from '../../functions/_shared/catbomb/pgStore.ts';
+import { CbWalletService } from '../../functions/_shared/catbomb/wallet.ts';
 
 const admin = process.env.TEST_DATABASE_URL;
 if (!admin) throw new Error('حدّد TEST_DATABASE_URL');
@@ -26,6 +27,7 @@ const DB = 'cb_test';
 const url = Object.assign(new URL(admin), { pathname: `/${DB}` }).toString();
 const MIGRATION = process.env.CB_MIGRATION ?? 'supabase/migrations/20261222000000_catbomb.sql';
 const XP_MIGRATION = process.env.CB_XP_MIGRATION ?? 'supabase/migrations/20261223000000_catbomb_xp.sql';
+const WALLET_MIGRATION = process.env.CB_WALLET_MIGRATION ?? 'supabase/migrations/20261231000000_catbomb_wallet.sql';
 const OLD = ['supabase/migrations/20261213000000_sakkha.sql', 'supabase/migrations/20261215000000_social.sql'];
 
 let sql: ReturnType<typeof session>;
@@ -104,6 +106,8 @@ beforeAll(async () => {
   expect(await val(`select count(*) from pg_tables where schemaname = 'public' and tablename like 'cb\\_%'`)).toBe('6');
   await rows(`\\i ${XP_MIGRATION}\nselect 1`);
   expect(await val(`select count(*) from pg_tables where schemaname = 'public' and tablename like 'cb\\_%'`)).toBe('7');
+  await rows(`\\i ${WALLET_MIGRATION}\nselect 1`);
+  expect(await val(`select count(*) from pg_tables where schemaname = 'public' and tablename like 'cb\\_%'`)).toBe('9');
 }, 60_000);
 
 afterAll(() => sql?.close());
@@ -851,5 +855,45 @@ describe('CbPlayService فوق جداول الترحيل', () => {
     expect((await svc.leaveRoom(me, code)).closed).toBe(true);
     expect(await val(`select count(*) from cb_user_rooms where room_code = ${literal(code)}`)).toBe('0');
     await invariantSweep();
+  }, 60_000);
+});
+
+describe('العملات والمتجر على Postgres الحقيقي', () => {
+  const W1 = randomUUID(); const W2 = randomUUID();
+  const wallet = new CbWalletService({ store: pg, now: () => clock.t });
+  it('الجداول مغلقة تماماً عن العميل (RLS + بلا صلاحيات)', async () => {
+    for (const t of ['cb_coin_log', 'cb_equipped']) {
+      await denied(W1, `select 1 from ${t} limit 1`);
+      await denied(null, `select 1 from ${t} limit 1`);
+      await denied(W1, `insert into ${t} (user_id) values ('${W1}')`);
+    }
+    expect(await val(`select relrowsecurity from pg_class where relname = 'cb_coin_log'`)).toBe('t');
+  });
+  it('رصيد ابتدائي مرة واحدة حتى مع طلبات متزامنة', async () => {
+    const rs = await Promise.all([wallet.get(W1), wallet.get(W1), wallet.get(W1), wallet.get(W1)]);
+    expect(rs.every((r) => r.coins === 200)).toBe(true);
+    expect(await val(`select count(*) from cb_coin_log where user_id = '${W1}' and ref = 'start'`)).toBe('1');
+    expect(await val(`select sum(amount) from cb_coin_log where user_id = '${W1}'`)).toBe('200');
+  }, 60_000);
+  it('المكافأة اليومية مرة واحدة حتى مع طلبات متزامنة، وتتجدد في اليوم التالي', async () => {
+    const out = await Promise.all([1, 2, 3, 4].map(() => wallet.claimDaily(W1).then(() => 'ok', (e: { code: string }) => e.code)));
+    expect(out.filter((x) => x === 'ok')).toHaveLength(1);
+    expect(out.filter((x) => x === 'daily-taken')).toHaveLength(3);
+    expect((await wallet.get(W1)).coins).toBe(300);
+    clock.t += 24 * 3_600_000;
+    expect((await wallet.claimDaily(W1)).coins).toBe(400);
+  }, 60_000);
+  it('الشراء: خصم السعر مرة واحدة، لا رصيد سالب مع شراءين متزامنين، والتجهيز محفوظ ومرئي للغرفة', async () => {
+    await val(`insert into cb_coin_log (user_id, ref, amount, created_at) values ('${W2}', 'start', 200, 1), ('${W2}', 'gift', 1500, 1)`);
+    // 1700: شراء ظهرين (3000) لا يمكن أن ينجحا معاً
+    const out = await Promise.all(['back_brass', 'back_night'].map((i) => wallet.buy(W2, i).then(() => 'ok', (e: { code: string }) => e.code)));
+    expect(out.filter((x) => x === 'ok')).toHaveLength(1);
+    expect(out.filter((x) => x === 'poor')).toHaveLength(1);
+    expect(await val(`select sum(amount) from cb_coin_log where user_id = '${W2}'`)).toBe('200');
+    const w = await wallet.get(W2);
+    expect(w.items).toHaveLength(1);
+    await wallet.equip(W2, 'back', w.items[0]);
+    expect(await val(`select back from cb_equipped where user_id = '${W2}'`)).toBe(w.items[0]);
+    expect((await wallet.equip(W2, 'back', null)).equipped.back).toBeNull();
   }, 60_000);
 });

@@ -47,9 +47,19 @@ export class MemoryCbStore implements CbStore {
         get: async <D>(path: string) => {
           if (writes.length) throw new Error(`قراءة بعد كتابة: ${path}`);
           if (path.startsWith('cbXpTotal/')) return this.xpTotals(path) as D; // مسار افتراضي: مجموع خبرة لاعب
+          if (path.startsWith('cbWallet/')) return this.wallet(path.split('/')[1]) as D; // مسار افتراضي: محفظة لاعب
+          if (path.startsWith('cbCos/')) {
+            const e = this.docs.get(`cbEquip/${path.split('/')[1]}`) as { pic?: string | null; frame?: string | null; title?: string | null } | undefined;
+            return (e ? { pic: e.pic ?? null, frame: e.frame ?? null, title: e.title ?? null } : undefined) as D | undefined;
+          }
           return structuredClone(this.docs.get(path)) as D | undefined;
         },
-        set: (path, data) => { checkJson(data, path); writes.push([path, structuredClone(data)]); },
+        set: (path, data) => {
+          checkJson(data, path);
+          // سجل العملات: مرة لكل مرجع (يطابق on conflict do nothing في Postgres)
+          if (path.startsWith('cbCoin/') && (this.docs.has(path) || writes.some(([k]) => k === path))) return;
+          writes.push([path, structuredClone(data)]);
+        },
         delete: (path) => { writes.push([path, undefined]); },
       });
       for (const [path, data] of writes) {
@@ -104,6 +114,20 @@ export class MemoryCbStore implements CbStore {
       }
       return out;
     });
+  }
+
+  /** cbWallet/{uid}: نفس شكل الاستعلام في Postgres. */
+  private wallet(uid: string) {
+    const rows = [...this.docs].filter(([k]) => k.startsWith(`cbCoin/${uid}/`)).map(([k, v]) => ({ ref: k.split('/').slice(2).join('/'), ...(v as { amount: number; at: number }) }));
+    const e = this.docs.get(`cbEquip/${uid}`) as Record<string, string | null> | undefined;
+    const dailies = rows.filter((r) => r.ref.startsWith('daily:')).map((r) => r.ref.slice(6)).sort();
+    return {
+      coins: rows.reduce((n, r) => n + r.amount, 0),
+      started: rows.some((r) => r.ref === 'start'),
+      daily: dailies.length ? dailies[dailies.length - 1] : null,
+      items: rows.filter((r) => r.ref.startsWith('buy:')).sort((a, b) => a.at - b.at).map((r) => r.ref.slice(4)),
+      equipped: e ? { back: e.back ?? null, pic: e.pic ?? null, frame: e.frame ?? null, title: e.title ?? null } : {},
+    };
   }
 
   /** cbXpTotal/{uid}/{since}: مجموع خبرة اللاعب كلها، ومجموع خبرة مباريات البوت (معرّفها يبدأ بـ bot-) منذ since. */

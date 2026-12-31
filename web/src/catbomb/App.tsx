@@ -20,7 +20,7 @@ export function CatBombApp({ onExit }: { onExit?: () => void } = {}) {
   else screen = <main className="cb-center-msg"><p role="status">جاري تحميل الطاولة…</p></main>;
   const atHome = app.ready && !!app.uid && !app.code;
   return (
-    <div className={`cb-root${atHome ? ' cb-on-home' : ''}`}>
+    <div className={`cb-root${atHome ? ' cb-on-home' : ''}${app.wallet?.equipped.back ? ` ${app.wallet.equipped.back.replace('back_', 'bk-')}` : ''}`}>
       {app.offline && <p className="cb-banner" role="alert" data-testid="cb-offline">انقطع الاتصال بالخادم. نحاول إرجاعك للطاولة…</p>}
       {screen}
       {app.error && app.uid && <p className="cb-toast" role="alert" data-testid="cb-error" onClick={app.dismissError}>{app.error}</p>}

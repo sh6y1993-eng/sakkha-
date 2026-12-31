@@ -2,9 +2,10 @@
 import { CbError } from './types.ts';
 import type { CbPlayService } from './play.ts';
 import type { CbRoomService } from './rooms.ts';
+import type { CbWalletService } from './wallet.ts';
 
 type Data = Record<string, unknown>;
-export interface CbServices { rooms: CbRoomService; play: CbPlayService }
+export interface CbServices { rooms: CbRoomService; play: CbPlayService; wallet: CbWalletService }
 
 export function handlers(s: CbServices): Record<string, (uid: string, d: Data) => Promise<unknown>> {
   return {
@@ -22,6 +23,10 @@ export function handlers(s: CbServices): Record<string, (uid: string, d: Data) =
     tick: (u, d) => s.play.tick(u, d.code),
     heartbeat: (u, d) => s.play.heartbeat(u, d.code),
     disconnect: (u, d) => s.play.disconnect(u, d.code),
+    wallet: (u) => s.wallet.get(u),
+    claimDaily: (u) => s.wallet.claimDaily(u),
+    buyItem: (u, d) => s.wallet.buy(u, d.item),
+    equipItem: (u, d) => s.wallet.equip(u, d.slot, d.item ?? null),
   };
 }
 

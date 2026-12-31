@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   CONSECUTIVE_TIMEOUTS_TO_WITHDRAW, HAND_SIZE, MAX_PLAYERS, MIN_PLAYERS, NOPE_WINDOW_MS, REINSERT_MS, TURN_MS, XP_COMPLETED, XP_WIN,
@@ -7,6 +7,8 @@ import {
 import { Avatar, Dialog, avatarColor } from '../components/Common';
 import { CardFace } from '../components/CardFace';
 import { PawIcon } from '../components/HomeArt';
+import { Store } from './Store';
+import navStore from '../assets/home/nav-store.webp';
 import avatar from '../assets/home/avatar.webp';
 import bomb from '../assets/home/bomb.webp';
 import cat from '../assets/home/cat.webp';
@@ -20,7 +22,7 @@ import navFriends from '../assets/home/nav-friends.webp';
 import navSettings from '../assets/home/nav-settings.webp';
 import play from '../assets/home/play.webp';
 import rules from '../assets/home/rules.webp';
-const img = { avatar, bomb, cat, coin, crate, create, join, logo, navCards, navFriends, navSettings, play, rules };
+const img = { avatar, bomb, cat, coin, crate, create, join, logo, navCards, navFriends, navSettings, navStore, play, rules };
 const LEVEL_NO = { easy: 1, medium: 2, hard: 3 } as const;
 import { updateSettings, useSettings } from '../../settings';
 import type { CardType } from '../../../../supabase/functions/_shared/catbomb/types';
@@ -54,7 +56,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Panel = 'rules' | 'cards' | 'settings' | 'invite' | 'profile' | null;
+type Panel = 'rules' | 'cards' | 'settings' | 'invite' | 'profile' | 'store' | null;
 
 /** مستوى البوت وتقدّمك نحو المستوى التالي، من خبرة فجّرها وحدها (القواعد المعتمدة). */
 function levelOf(xp: number) {
@@ -86,6 +88,8 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
   const [draftAvatar, setDraftAvatar] = useState(profile.avatar);
   const [code, setCode] = useState(invited);
   const [panel, setPanel] = useState<Panel>(null);
+  useEffect(() => { void app.refreshWallet(); /* عند فتح الرئيسية فقط (بعد المباراة يتحدّث الرصيد) */ // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [app.uid]);
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
   const settings = useSettings();
@@ -109,29 +113,33 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
     <main className="cb-home" data-testid="cb-home">
       <header className="cb-top2">
         <button className="cb-chip" data-testid="cb-profile-open" onClick={() => open('profile')} aria-label={`${profile.name}، تعديل الاسم والصورة`}>
-          <img className="cb-chip-av" src={img.avatar} alt="" width="44" height="44" />
+          {app.wallet?.equipped.pic
+            ? <Avatar index={profile.avatar} name={profile.name} size={46} pic={app.wallet.equipped.pic} frame={app.wallet.equipped.frame} />
+            : <span className={`cb-chip-ring ${app.wallet?.equipped.frame ? app.wallet.equipped.frame.replace('_', '-') : ''}`}><img className="cb-chip-av" src={img.avatar} alt="" width="44" height="44" /></span>}
           <span className="cb-chip-txt">
             <b data-testid="cb-profile-name">{profile.name}</b>
             <span className="cb-lvl" role="img" aria-label={`مستواك ${LEVEL_AR[lv.key]}، خبرتك ${xp}`}>
               <em>{LEVEL_NO[lv.key]}</em>
               <span className="cb-bar"><i style={{ width: `${Math.max(6, lv.pct)}%` }} /></span>
             </span>
+            <small className="cb-xp-s" data-testid="cb-xp">{app.xp ? xp : '…'} خبرة</small>
           </span>
         </button>
-        <div className="cb-xp-pill" data-testid="cb-xp" title="خبرتك في فجّرها">
+        <div className="cb-xp-pill">
           <img src={img.coin} alt="" width="30" height="30" />
-          <span>{app.xp ? xp : '…'}</span>
-          <small>خبرة</small>
+          <span data-testid="cb-coins" aria-label="رصيدك من العملات">{app.wallet ? app.wallet.coins : '…'}</span>
+          <button type="button" className="cb-plus" data-testid="cb-plus" aria-label="افتح المتجر" onClick={() => open('store')}>+</button>
         </div>
       </header>
 
       <h1 className="cb-title"><img src={img.logo} alt="فجّرها" width="240" height="149" /></h1>
       <p className="cb-tag">احذر الانفجار.. وكن القط!</p>
 
-      <div className="cb-hero" aria-hidden="true">
-        <img className="h-crate" src={img.crate} alt="" />
-        <img className="h-bomb" src={img.bomb} alt="" />
-        <img className="h-cat" src={img.cat} alt="" />
+      <div className="cb-hero">
+        {app.wallet?.dailyReady && <button className="cb-daily" data-testid="cb-daily" disabled={app.busy} onClick={() => void app.claimDaily()}>🎁 مكافأة اليوم +{app.wallet.dailyAmount}</button>}
+        <img className="h-crate" src={img.crate} alt="" aria-hidden="true" />
+        <img className="h-bomb" src={img.bomb} alt="" aria-hidden="true" />
+        <img className="h-cat" src={img.cat} alt="" aria-hidden="true" />
       </div>
 
       {err && !panel && <p className="cb-err" role="alert">{err}</p>}
@@ -161,9 +169,11 @@ export function Home({ app, onExit }: { app: CbApp; onExit?: () => void }) {
         <button className="cb-art" data-testid="cb-nav-settings" onClick={() => open('settings')}><img src={img.navSettings} alt="الإعدادات" /></button>
         <button className="cb-art" data-testid="cb-nav-invite" onClick={() => { setCopied(false); open('invite'); }}><img src={img.navFriends} alt="ادعُ أصحابك" /></button>
         <span className="on" aria-current="page"><PawIcon /><span>الرئيسية</span></span>
+        <button className="cb-art" data-testid="cb-nav-store" onClick={() => open('store')}><img src={img.navStore} alt="المتجر" /></button>
         <button className="cb-art" data-testid="cb-nav-cards" onClick={() => open('cards')}><img src={img.navCards} alt="البطاقات" /></button>
       </nav>
 
+      {panel === 'store' && <Store app={app} onClose={() => setPanel(null)} />}
       {panel === 'rules' && <Rules onClose={() => setPanel(null)} />}
 
       {panel === 'cards' && (

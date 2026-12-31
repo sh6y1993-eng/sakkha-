@@ -1,3 +1,4 @@
+import { titleText } from '../shop';
 import { useEffect, useState } from 'react';
 import { NOPE_WINDOW_MS, REINSERT_MS, TURN_MS } from '../../../../supabase/functions/_shared/catbomb/constants';
 import type { CardType } from '../../../../supabase/functions/_shared/catbomb/types';
@@ -17,6 +18,7 @@ export function Match({ app }: { app: CbApp }) {
   const groups = groupHand(hand);
   const nameOf = (u: string) => v.players.find((p) => p.uid === u)?.name ?? 'لاعب';
   const avatarOf = (u: string) => v.players.find((p) => p.uid === u)?.avatar ?? 0;
+  const cosOf = (u: string) => v.players.find((p) => p.uid === u)?.cos;
   const [sel, setSel] = useState<CardType | null>(null);
   const [pick, setPick] = useState(false);
   const [quit, setQuit] = useState(false);
@@ -52,8 +54,8 @@ export function Match({ app }: { app: CbApp }) {
       <section className="cb-opps" aria-label="اللاعبون">
         {m.players.filter((p) => p.uid !== uid).map((p) => (
           <div key={p.uid} className={`cb-opp ${m.turn?.uid === p.uid ? 'cb-on-turn' : ''} ${p.status !== 'alive' ? 'out' : ''}`} data-testid={`opp-${nameOf(p.uid)}`}>
-            <Avatar index={avatarOf(p.uid)} name={nameOf(p.uid)} size={36} />
-            <b>{nameOf(p.uid)}</b>
+            <Avatar index={avatarOf(p.uid)} name={nameOf(p.uid)} size={36} pic={cosOf(p.uid)?.pic} frame={cosOf(p.uid)?.frame} />
+            <b>{nameOf(p.uid)}{cosOf(p.uid)?.title && <small className="cb-ttl">{titleText(cosOf(p.uid)!.title)}</small>}</b>
             <span className="cb-meta">
               {p.status === 'alive' ? `${p.handCount} بطاقات` : p.status === 'bomb' ? 'انفجرت عنده' : 'انسحب'}
               {p.status === 'alive' && p.offline ? ' · منقطع' : ''}

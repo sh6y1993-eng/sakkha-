@@ -82,3 +82,35 @@ export const BOT_THINK_SPAN_MS = 1_600;
 
 export type BotLevel = 'easy' | 'medium' | 'hard';
 export const LEVEL_AR: Record<BotLevel, string> = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+
+/**
+ * العملات والمتجر (قرارات المستخدم، 31 ديسمبر): رصيد ابتدائي 200، الفوز 100 (فقط، بلا إضافة للإكمال)،
+ * إكمال المباراة 25، المنسحب 0، مكافأة يومية 100، بلا سقف يومي، وتُمنح في المباريات ضد البوت بنفس الأرقام.
+ * شروط الأهلية مثل الخبرة بالضبط (الملغاة بلا عملات، والفائز الذي انسحب خصومه دون إقصاء بقنبلة بلا عملات).
+ * المتجر مظاهر شكلية فقط: لا أثر لأي منها على قواعد اللعب.
+ */
+export const COINS_START = 200;
+export const COINS_WIN = 100;
+export const COINS_COMPLETED = 25;
+export const COINS_DAILY = 100;
+export const KUWAIT_UTC_OFFSET_MS = 3 * 3_600_000; // اليوم الجديد للمكافأة يبدأ عند منتصف الليل بتوقيت الكويت
+
+export type ShopSlot = 'back' | 'pic' | 'frame' | 'title';
+export const SHOP_SLOTS: readonly ShopSlot[] = ['back', 'pic', 'frame', 'title'];
+export const SHOP_ITEMS = [
+  { id: 'back_brass', slot: 'back', price: 1500 },
+  { id: 'back_night', slot: 'back', price: 1500 },
+  { id: 'back_sand', slot: 'back', price: 1500 },
+  { id: 'back_neon', slot: 'back', price: 1500 },
+  { id: 'pic_bomb', slot: 'pic', price: 1000 },
+  { id: 'pic_crown', slot: 'pic', price: 1000 },
+  { id: 'pic_fire', slot: 'pic', price: 1000 },
+  { id: 'frame_gold', slot: 'frame', price: 1000 },
+  { id: 'frame_flame', slot: 'frame', price: 1000 },
+  { id: 'frame_ice', slot: 'frame', price: 1000 },
+  { id: 'title_king', slot: 'title', price: 500 },
+  { id: 'title_hunter', slot: 'title', price: 500 },
+  { id: 'title_dalla', slot: 'title', price: 500 },
+  { id: 'title_brave', slot: 'title', price: 500 },
+] as const satisfies readonly { id: string; slot: ShopSlot; price: number }[];
+export type ShopItemId = (typeof SHOP_ITEMS)[number]['id'];

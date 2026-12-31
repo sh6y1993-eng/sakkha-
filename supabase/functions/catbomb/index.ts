@@ -7,6 +7,7 @@ import { dispatch } from '../_shared/catbomb/api.ts';
 import { CbPlayService } from '../_shared/catbomb/play.ts';
 import { pgCbStore, type CbDb, type Query } from '../_shared/catbomb/pgStore.ts';
 import { CbRoomService } from '../_shared/catbomb/rooms.ts';
+import { CbWalletService } from '../_shared/catbomb/wallet.ts';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 3 });
 
@@ -16,13 +17,17 @@ const db: CbDb = {
       fn((text, params = []) => t.unsafe(text, params as never[]))) as Promise<T>,
 };
 
+const store = pgCbStore(db);
 const rooms = new CbRoomService({
-  store: pgCbStore(db),
+  store,
   randomInt: (n) => randomInt(n),
   newId: () => randomBytes(15).toString('base64url'),
   now: () => Date.now(),
 });
-const services = { rooms, play: new CbPlayService(rooms) };
+const services = {
+  rooms, play: new CbPlayService(rooms),
+  wallet: new CbWalletService({ store, now: () => Date.now() }),
+};
 
 const publishable = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}').default
   ?? Deno.env.get('SUPABASE_ANON_KEY')!;

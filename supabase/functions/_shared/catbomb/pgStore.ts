@@ -8,6 +8,10 @@
  *   cbViews/{id}          ← cb_match_views    (علني)
  *   cbPrivate/{id}/{uid}  ← cb_hands          (خاص)
  *   cbXp/{id}/{uid}       ← cb_xp_log         (كتابة فقط، دائم)
+ *   cbWallet/{uid}        ← cb_coin_log + cb_equipped (قراءة: الرصيد والعناصر والمجهّز)
+ *   cbCos/{uid}           ← cb_equipped       (قراءة: المظاهر المرئية للآخرين)
+ *   cbCoin/{uid}/{ref}    ← cb_coin_log       (كتابة مرة لكل مرجع)
+ *   cbEquip/{uid}         ← cb_equipped
  */
 import type { CbStore, CbTx, SweepParams, SweepResult } from './store.ts';
 
@@ -50,6 +54,16 @@ function select(path: string): Statement {
       'bot', coalesce(sum(xp) filter (where match_id like 'bot-%' and created_at >= $2::bigint), 0)::bigint) as data
       from public.cb_xp_log where user_id = $1`, id, uid);
   }
+  if (root === 'cbWallet') {
+    return one(`select jsonb_build_object(
+      'coins', coalesce((select sum(amount) from public.cb_coin_log where user_id = $1), 0)::bigint,
+      'started', exists (select 1 from public.cb_coin_log where user_id = $1 and ref = 'start'),
+      'daily', (select max(substr(ref, 7)) from public.cb_coin_log where user_id = $1 and ref like 'daily:%'),
+      'items', coalesce((select jsonb_agg(substr(ref, 5) order by created_at) from public.cb_coin_log where user_id = $1 and ref like 'buy:%'), '[]'::jsonb),
+      'equipped', coalesce((select jsonb_build_object('back', e.back, 'pic', e.pic, 'frame', e.frame, 'title', e.title) from public.cb_equipped e where e.user_id = $1), '{}'::jsonb)
+    ) as data`, id);
+  }
+  if (root === 'cbCos') return one(`select jsonb_build_object('pic', pic, 'frame', frame, 'title', title) as data from public.cb_equipped where user_id = $1`, id);
   if (root === 'cbUser') return one(`select jsonb_build_object('code', room_code) as data from public.cb_user_rooms where user_id = $1`, id);
   if (root === 'cbMatches') return one(`select jsonb_build_object('code', room_code, 'state', state, 'createdAt', created_at) as data from public.cb_matches where id = $1`, id);
   if (root === 'cbViews') return one(`select jsonb_build_object('code', room_code, 'view', view) as data from public.cb_match_views where match_id = $1`, id);
@@ -107,6 +121,15 @@ function upsert(path: string, data: any): Statement[] {
     return [one(`insert into public.cb_xp_log (match_id, user_id, room_code, match_no, xp, result, withdrew, created_at)
       values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (match_id, user_id) do nothing`,
     id, uid, data.code, data.matchNo, data.xp, data.result, data.withdrew, data.at)];
+  }
+  if (root === 'cbCoin') {
+    // سجل العملات دائم ولا يُكتب إلا مرة لكل مرجع
+    return [one('insert into public.cb_coin_log (user_id, ref, amount, created_at) values ($1, $2, $3, $4) on conflict (user_id, ref) do nothing', id, uid, data.amount, data.at)];
+  }
+  if (root === 'cbEquip') {
+    return [one(`insert into public.cb_equipped (user_id, back, pic, frame, title) values ($1, $2, $3, $4, $5)
+      on conflict (user_id) do update set back = excluded.back, pic = excluded.pic, frame = excluded.frame, title = excluded.title`,
+    id, data.back ?? null, data.pic ?? null, data.frame ?? null, data.title ?? null)];
   }
   if (root === 'cbPrivate') {
     return [one('insert into public.cb_hands (match_id, user_id, data) values ($1, $2, $3::text::jsonb) on conflict (match_id, user_id) do update set data = excluded.data', id, uid, data)];

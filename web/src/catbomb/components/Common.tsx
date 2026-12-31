@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PIC_GLYPH } from '../shop';
 
 /** عدّاد تنازلي لموعد مطلق بتوقيت الخادم (offset = خادم − جهاز). */
 export function useCountdown(deadline: number | null, offset: number): number | null {
@@ -43,10 +44,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 const AV = ['#d9a441', '#c9421f', '#1f7a74', '#7b4fb0', '#2f6fb3', '#b9822a', '#2f8f4a', '#d4577a', '#6d7f8c', '#8a4b25'];
 export const avatarColor = (i: number) => AV[((i % 10) + 10) % 10];
-export function Avatar({ index, name, size = 40 }: { index: number; name: string; size?: number }) {
+export function Avatar({ index, name, size = 40, pic, frame }: { index: number; name: string; size?: number; pic?: string | null; frame?: string | null }) {
+  const glyph = pic ? PIC_GLYPH[pic] : undefined;
   return (
-    <span className="cb-avatar" aria-hidden="true" style={{ background: avatarColor(index), width: size, height: size, fontSize: size * 0.5 }}>
-      {[...name][0] ?? '؟'}
+    <span className={`cb-avatar${frame ? ` ${frame.replace('_', '-')}` : ''}`} aria-hidden="true"
+      style={{ background: glyph ? '#241a33' : avatarColor(index), width: size, height: size, fontSize: size * 0.5 }}>
+      {glyph ?? [...name][0] ?? '؟'}
     </span>
   );
 }
